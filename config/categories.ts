@@ -26,7 +26,11 @@ export const CATEGORIES: CategoryDef[] = [
   { id: "sports", label: "Sports", token: "category-sports" },
   { id: "science", label: "Science", token: "category-science" },
   { id: "health", label: "Health", token: "category-health" },
-  { id: "entertainment", label: "Entertainment", token: "category-entertainment" },
+  {
+    id: "entertainment",
+    label: "Entertainment",
+    token: "category-entertainment",
+  },
   { id: "other", label: "Other", token: "category-other" },
 ];
 
@@ -34,4 +38,10 @@ export function getCategory(id: CategoryId): CategoryDef {
   const found = CATEGORIES.find((c) => c.id === id);
   if (!found) throw new Error(`Unknown category: ${id}`);
   return found;
+}
+
+/** The engine (Phase 1) stores Claude's Title-Case label, not the lowercase id. */
+export function getCategoryIdByLabel(label: string): CategoryId {
+  const found = CATEGORIES.find((c) => c.label === label);
+  return found?.id ?? "other";
 }

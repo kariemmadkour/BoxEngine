@@ -24,7 +24,7 @@ function ThemeToggle({ className }: ThemeToggleProps) {
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={toggleTheme}
       className={cn(
-        "relative inline-flex size-9 shrink-0 items-center justify-center rounded-control border border-border bg-surface-solid text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
+        "rounded-control border-border bg-surface-solid text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:ring-ring relative inline-flex size-9 shrink-0 items-center justify-center border transition-colors focus-visible:ring-3 focus-visible:outline-none",
         className,
       )}
     >
