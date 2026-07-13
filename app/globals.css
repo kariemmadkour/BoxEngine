@@ -1,26 +1,337 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Box Intelligence "Glass & Light" brand tokens */
+  --color-bg: var(--bg);
+  --color-surface-glass: var(--surface-glass);
+  --color-surface-solid: var(--surface-solid);
+  --color-surface-hover: var(--surface-hover);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  /* Category tokens (contrast-tuned per mode — see design-system route) */
+  --color-category-world: var(--category-world);
+  --color-category-politics: var(--category-politics);
+  --color-category-business: var(--category-business);
+  --color-category-technology: var(--category-technology);
+  --color-category-markets: var(--category-markets);
+  --color-category-sports: var(--category-sports);
+  --color-category-science: var(--category-science);
+  --color-category-health: var(--category-health);
+  --color-category-entertainment: var(--category-entertainment);
+  --color-category-other: var(--category-other);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-control: var(--radius-control);
+  --radius-panel: var(--radius-panel);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * Box Intelligence design tokens — "Glass & Light".
+ * True light/dark parity: identical structure, inverted values. The
+ * actual mode is decided at runtime (prefers-color-scheme on first load,
+ * or a persisted explicit user choice) by toggling the `.dark` class on
+ * <html> — see components/shared/theme-provider.tsx. Neither block below
+ * is a "default"; both are equally first-class.
+ *
+ * Components must reference these via Tailwind utilities (bg-bg,
+ * text-text-secondary, bg-category-world, etc.), never hardcode hex
+ * values directly.
+ */
+:root {
+  --bg: #f7f8fa;
+  --surface-glass: rgba(255, 255, 255, 0.65);
+  --surface-solid: #ffffff;
+  --surface-hover: rgba(15, 23, 42, 0.04);
+  --glass-sweep-color: rgba(255, 255, 255, 0.16);
+  --border: rgba(15, 23, 42, 0.08);
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+
+  --shadow-ambient:
+    0 20px 60px -15px rgba(15, 23, 42, 0.16),
+    0 8px 24px -10px rgba(15, 23, 42, 0.08);
+
+  /* Buttons/inputs/chips: 10-12px. Cards/panels: 16-28px. */
+  --radius-control: 11px;
+  --radius-panel: 20px;
+  --radius: var(--radius-control);
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  /* Category tokens, contrast-tuned against --bg and --surface-glass */
+  --category-world: #1469f4;
+  --category-politics: #814ef5;
+  --category-business: #0b815a;
+  --category-technology: #047a8f;
+  --category-markets: #8c6b05;
+  --category-sports: #be5105;
+  --category-science: #0e7c70;
+  --category-health: #e40d32;
+  --category-entertainment: #d61675;
+  --category-other: #627288;
+
+  /* shadcn/ui semantic slots, mapped onto the brand tokens above */
+  --background: var(--bg);
+  --foreground: var(--text-primary);
+  --card: var(--surface-solid);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-solid);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--text-primary);
+  --primary-foreground: var(--bg);
+  --secondary: var(--surface-solid);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-solid);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--text-primary);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: rgba(59, 130, 246, 0.45);
+  --chart-1: var(--category-world);
+  --chart-2: var(--category-business);
+  --chart-3: var(--category-markets);
+  --chart-4: var(--category-sports);
+  --chart-5: var(--category-politics);
+  --sidebar: var(--surface-solid);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--text-primary);
+  --sidebar-primary-foreground: var(--bg);
+  --sidebar-accent: var(--surface-hover);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: rgba(59, 130, 246, 0.45);
+}
+
+.dark {
+  --bg: #0b0e14;
+  --surface-glass: rgba(255, 255, 255, 0.06);
+  --surface-solid: #12151c;
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --glass-sweep-color: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.09);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+
+  --shadow-ambient:
+    0 20px 60px -15px rgba(0, 0, 0, 0.55),
+    0 8px 24px -10px rgba(0, 0, 0, 0.35);
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  /* Category tokens, contrast-tuned against --bg and --surface-glass */
+  --category-world: #3b82f6;
+  --category-politics: #956af7;
+  --category-business: #10b981;
+  --category-technology: #06b6d4;
+  --category-markets: #eab308;
+  --category-sports: #f97316;
+  --category-science: #14b8a6;
+  --category-health: #f43f5e;
+  --category-entertainment: #ec4899;
+  --category-other: #76869d;
+
+  --background: var(--bg);
+  --foreground: var(--text-primary);
+  --card: var(--surface-solid);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-solid);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--text-primary);
+  --primary-foreground: var(--bg);
+  --secondary: var(--surface-solid);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-solid);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--text-primary);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: rgba(96, 165, 250, 0.55);
+  --chart-1: var(--category-world);
+  --chart-2: var(--category-business);
+  --chart-3: var(--category-markets);
+  --chart-4: var(--category-sports);
+  --chart-5: var(--category-politics);
+  --sidebar: var(--surface-solid);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--text-primary);
+  --sidebar-primary-foreground: var(--bg);
+  --sidebar-accent: var(--surface-hover);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: rgba(96, 165, 250, 0.55);
+}
+
+/*
+ * Explicit "force light" override, for nesting a light-mode preview
+ * inside a page that may currently be in dark mode (used by
+ * /design-system to show both modes side by side regardless of the
+ * active site-wide theme). Mirrors :root exactly.
+ */
+.light {
+  --bg: #f7f8fa;
+  --surface-glass: rgba(255, 255, 255, 0.65);
+  --surface-solid: #ffffff;
+  --surface-hover: rgba(15, 23, 42, 0.04);
+  --glass-sweep-color: rgba(255, 255, 255, 0.16);
+  --border: rgba(15, 23, 42, 0.08);
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+
+  --shadow-ambient:
+    0 20px 60px -15px rgba(15, 23, 42, 0.16),
+    0 8px 24px -10px rgba(15, 23, 42, 0.08);
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  --category-world: #1469f4;
+  --category-politics: #814ef5;
+  --category-business: #0b815a;
+  --category-technology: #047a8f;
+  --category-markets: #8c6b05;
+  --category-sports: #be5105;
+  --category-science: #0e7c70;
+  --category-health: #e40d32;
+  --category-entertainment: #d61675;
+  --category-other: #627288;
+
+  --background: var(--bg);
+  --foreground: var(--text-primary);
+  --card: var(--surface-solid);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-solid);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--text-primary);
+  --primary-foreground: var(--bg);
+  --secondary: var(--surface-solid);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-solid);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--text-primary);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: rgba(59, 130, 246, 0.45);
+  --chart-1: var(--category-world);
+  --chart-2: var(--category-business);
+  --chart-3: var(--category-markets);
+  --chart-4: var(--category-sports);
+  --chart-5: var(--category-politics);
+  --sidebar: var(--surface-solid);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--text-primary);
+  --sidebar-primary-foreground: var(--bg);
+  --sidebar-accent: var(--surface-hover);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: rgba(59, 130, 246, 0.45);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-bg text-text-primary;
+  }
+  html {
+    @apply font-sans;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Single reusable glass treatment. Every card/panel/dialog/sheet/popover
+ * in the app applies this class (or the <GlassCard> component, which
+ * wraps it) — never re-implement blur/saturate/border/shadow ad hoc.
+ */
+@layer components {
+  .glass-panel {
+    background-color: var(--surface-glass);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-ambient);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Soft diagonal light sweep on hover, Apple-style, no neon/scanline look */
+  .glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      var(--glass-sweep-color) 40%,
+      transparent 60%
+    );
+    background-size: 250% 250%;
+    background-position: 120% -20%;
+    opacity: 0;
+    transition:
+      opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      background-position 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .glass-panel:hover::before {
+    opacity: 1;
+    background-position: -20% 120%;
+  }
 }
