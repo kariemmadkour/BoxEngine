@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public read for the intelligence data surfaced in the UI. All writes
+    // go through the Admin SDK (Box Engine ingestion), which bypasses these
+    // rules entirely — so `allow write: if false` correctly blocks every
+    // client-side write path without blocking the server.
+    match /articles/{articleId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /sources/{sourceId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /clusters/{clusterId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

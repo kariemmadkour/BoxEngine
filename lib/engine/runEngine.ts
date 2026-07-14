@@ -42,9 +42,11 @@ async function runSource(
     return log;
   }
 
+  const fetchStart = Date.now();
   try {
     const connector = resolveConnector(source);
     const rawArticles = await connector.fetch(source);
+    const latencyMs = Date.now() - fetchStart;
     log.fetched = rawArticles.length;
 
     // Guards against two near-identical items in the same fetch (RSS feeds sometimes
@@ -83,16 +85,18 @@ async function runSource(
       }
     });
 
-    await updateSourceRunState(source.id, {
+    await updateSourceRunState(source, {
       lastSyncAt: new Date().toISOString(),
       lastError: null,
+      latencyMs,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     log.error = message;
-    await updateSourceRunState(source.id, {
+    await updateSourceRunState(source, {
       lastSyncAt: new Date().toISOString(),
       lastError: message,
+      latencyMs: Date.now() - fetchStart,
     });
   }
 

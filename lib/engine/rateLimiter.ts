@@ -10,6 +10,16 @@ function minIntervalMinutes(source: SourceConfig): number {
   return Math.max(1, Math.ceil(1440 / perDay));
 }
 
+/**
+ * The real daily request cap this source is scheduled against — RSS
+ * sources don't publish a formal quota, so this derives one from the same
+ * cadence the rate limiter itself enforces (a fetch every ~12 min ≈ up to
+ * 120/day), giving every source a meaningful "quota remaining" figure.
+ */
+export function getDailyQuotaCap(source: SourceConfig): number {
+  return source.rateLimitPerDay ?? Math.floor(1440 / minIntervalMinutes(source));
+}
+
 export async function shouldSkipForRateLimit(
   source: SourceConfig,
 ): Promise<boolean> {

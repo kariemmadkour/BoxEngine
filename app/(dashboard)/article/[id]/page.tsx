@@ -1,27 +1,75 @@
+"use client";
+
 import { ArrowLeft, ListChecks, Link2, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { useParams } from "next/navigation";
 
 import { ArticleClusterEmbed } from "@/components/article/article-cluster-embed";
 import { ArticleHero } from "@/components/article/article-hero";
 import { ArticleMetadata } from "@/components/article/article-metadata";
 import { EntityChips } from "@/components/article/entity-chips";
 import { RelatedStories } from "@/components/article/related-stories";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { GlassCard } from "@/components/shared/glass-card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getCategoryIdByLabel } from "@/config/categories";
+import { useArticle, useArticles } from "@/lib/hooks/use-articles";
 import { getMockArticleById, MOCK_ARTICLES } from "@/lib/mock/articles";
 
-interface ArticlePageProps {
-  params: Promise<{ id: string }>;
-}
+export default function ArticlePage() {
+  const { id } = useParams<{ id: string }>();
+  const isMock = id.startsWith("mock-");
 
-export default async function ArticlePage({ params }: ArticlePageProps) {
-  const { id } = await params;
-  const article = getMockArticleById(id);
-  if (!article) notFound();
+  const mockArticle = isMock ? getMockArticleById(id) : undefined;
+  const realQuery = useArticle(isMock ? "" : id);
+  const article = isMock ? mockArticle : realQuery.data;
 
-  const related = MOCK_ARTICLES.filter(
-    (a) => a.id !== article.id && a.category === article.category,
-  ).slice(0, 4);
+  const categoryId = article ? getCategoryIdByLabel(article.category) : "all";
+  const relatedQuery = useArticles(isMock ? {} : { category: categoryId });
+  const related = isMock
+    ? MOCK_ARTICLES.filter(
+        (a) => a.id !== id && a.category === mockArticle?.category,
+      ).slice(0, 4)
+    : (relatedQuery.data ?? []).filter((a) => a.id !== id).slice(0, 4);
+
+  if (!isMock && realQuery.isLoading) {
+    return (
+      <div className="flex flex-col gap-6">
+        <Skeleton className="h-8 w-32" />
+        <Skeleton className="h-64 rounded-panel" />
+        <Skeleton className="h-40 rounded-panel" />
+      </div>
+    );
+  }
+
+  if (!isMock && realQuery.isError) {
+    return (
+      <ErrorState
+        title="Couldn't load this article"
+        description="Failed to read the article from Firestore."
+      />
+    );
+  }
+
+  if (!article) {
+    return (
+      <GlassCard>
+        <EmptyState
+          title="Article not found"
+          description="This article may have been removed or the link is incorrect."
+          action={
+            <Link
+              href="/live"
+              className="text-text-primary text-sm underline-offset-4 hover:underline"
+            >
+              Back to Live Intelligence
+            </Link>
+          }
+        />
+      </GlassCard>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">

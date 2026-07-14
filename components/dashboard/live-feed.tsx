@@ -1,14 +1,14 @@
+"use client";
+
 import { FeedItem } from "@/components/dashboard/feed-item";
 import { GlassCard } from "@/components/shared/glass-card";
-import { MOCK_ARTICLES } from "@/lib/mock/articles";
-
-const CLUSTER_SIZE_BY_ID: Record<string, number> = {
-  "mock-2": 14,
-  "mock-9": 7,
-  "mock-3": 5,
-};
+import { Skeleton } from "@/components/ui/skeleton";
+import { useArticles } from "@/lib/hooks/use-articles";
 
 function LiveFeed() {
+  const { data: articles, isLoading } = useArticles();
+  const preview = articles?.slice(0, 20);
+
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
@@ -21,15 +21,21 @@ function LiveFeed() {
         </span>
       </div>
 
-      <GlassCard padding="none" className="max-h-[640px] overflow-y-auto">
-        {MOCK_ARTICLES.map((article) => (
-          <FeedItem
-            key={article.id}
-            article={article}
-            clusterSize={CLUSTER_SIZE_BY_ID[article.id]}
-          />
-        ))}
-      </GlassCard>
+      {isLoading && (
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-24 rounded-panel" />
+          ))}
+        </div>
+      )}
+
+      {preview && (
+        <GlassCard padding="none" className="max-h-[640px] overflow-y-auto">
+          {preview.map((article) => (
+            <FeedItem key={article.id} article={article} />
+          ))}
+        </GlassCard>
+      )}
     </section>
   );
 }

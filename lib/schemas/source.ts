@@ -22,9 +22,15 @@ export type SourceConfig = z.infer<typeof SourceConfigSchema>;
 
 /** Mutable run-state fields, stored alongside SourceConfig in the `sources` doc. */
 export const SourceRunStateSchema = z.object({
-  lastSyncAt: z.string().nullable(),
-  lastError: z.string().nullable(),
-  quotaRemaining: z.number().nullable(),
+  lastSyncAt: z.string().nullable().optional(),
+  lastError: z.string().nullable().optional(),
+  // Optional: docs written before this tracking existed won't have these fields.
+  quotaRemaining: z.number().nullable().optional(),
+  quotaUsedToday: z.number().optional(),
+  quotaResetDate: z.string().optional(),
+  dailyQuotaCap: z.number().optional(),
+  errorsToday: z.number().optional(),
+  lastLatencyMs: z.number().optional(),
 });
 export type SourceRunState = z.infer<typeof SourceRunStateSchema>;
 
