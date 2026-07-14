@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { getCategory } from "@/config/categories";
 import type { NavItem } from "@/config/navigation";
@@ -15,6 +16,8 @@ interface NavLinkProps {
 
 function NavLink({ item, collapsed = false, onNavigate }: NavLinkProps) {
   const pathname = usePathname();
+  const t = useTranslations("nav");
+  const label = t(item.id);
   const isActive =
     item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
   const categoryDef = item.category ? getCategory(item.category) : null;
@@ -25,7 +28,7 @@ function NavLink({ item, collapsed = false, onNavigate }: NavLinkProps) {
       href={item.href}
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? label : undefined}
       className={cn(
         "group rounded-control relative flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors",
         collapsed && "justify-center px-0",
@@ -51,7 +54,7 @@ function NavLink({ item, collapsed = false, onNavigate }: NavLinkProps) {
         />
       )}
       <Icon className="size-4 shrink-0" aria-hidden="true" />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && <span className="truncate">{label}</span>}
     </Link>
   );
 }

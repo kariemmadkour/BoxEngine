@@ -11,24 +11,22 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { AiWorkspace } from "@/components/analysis/ai-workspace";
 import { InsightCard } from "@/components/insights/insight-card";
 import { GlassCard } from "@/components/shared/glass-card";
 import { RateLimitMeter } from "@/components/shared/rate-limit-meter";
-import {
-  Tabs,
-  TabsList,
-  TabsTab,
-  TabsIndicator,
-  TabsPanel,
-} from "@/components/ui/tabs";
-import { getMockArticleById } from "@/lib/mock/articles";
-import { MOCK_INSIGHTS } from "@/lib/mock/insights";
+import { Select } from "@/components/ui/select";
+import { getMockArticleById, MOCK_ARTICLES } from "@/lib/mock/articles";
+import { DEFAULT_INSIGHT, MOCK_INSIGHTS } from "@/lib/mock/insights";
 
-const FEATURED_IDS = Object.keys(MOCK_INSIGHTS);
+const ARTICLE_OPTIONS = MOCK_ARTICLES.map((a) => ({
+  value: a.id,
+  label: a.title,
+}));
 
 export default function AiAnalysisPage() {
-  const [selected, setSelected] = useState(FEATURED_IDS[0]);
-  const insight = MOCK_INSIGHTS[selected];
+  const [selected, setSelected] = useState(MOCK_ARTICLES[8].id);
+  const insight = MOCK_INSIGHTS[selected] ?? DEFAULT_INSIGHT;
   const article = getMockArticleById(selected);
 
   return (
@@ -41,21 +39,12 @@ export default function AiAnalysisPage() {
         <h1 className="text-text-primary text-xl font-semibold">AI Analysis</h1>
       </div>
 
-      <Tabs value={selected} onValueChange={(v) => setSelected(v as string)}>
-        <TabsList className="relative">
-          <TabsIndicator />
-          {FEATURED_IDS.map((id) => (
-            <TabsTab key={id} value={id}>
-              {getMockArticleById(id)?.title.slice(0, 28)}…
-            </TabsTab>
-          ))}
-        </TabsList>
-        <TabsPanel value={selected}>
-          {article && (
-            <p className="text-text-secondary mt-2 text-sm">{article.title}</p>
-          )}
-        </TabsPanel>
-      </Tabs>
+      <Select
+        options={ARTICLE_OPTIONS}
+        value={selected}
+        onValueChange={setSelected}
+        className="max-w-xl"
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <InsightCard icon={Lightbulb} title="Why this matters">
@@ -125,6 +114,15 @@ export default function AiAnalysisPage() {
           </ul>
         </InsightCard>
       </div>
+
+      {article && (
+        <GlassCard>
+          <p className="text-text-primary mb-4 text-sm font-semibold">
+            Model output workspace
+          </p>
+          <AiWorkspace article={article} />
+        </GlassCard>
+      )}
     </div>
   );
 }

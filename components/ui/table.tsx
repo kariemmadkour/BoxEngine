@@ -21,6 +21,9 @@ interface DataTableProps<T> {
   rowHeight?: number;
   maxHeight?: number;
   className?: string;
+  /** Selection is internal by default; pass both to observe/drive it for bulk actions. */
+  selectedIds?: Set<string>;
+  onSelectionChange?: (next: Set<string>) => void;
 }
 
 type SortDirection = "asc" | "desc" | null;
@@ -35,11 +38,20 @@ function DataTable<T>({
   rowHeight = 44,
   maxHeight = 360,
   className,
+  selectedIds,
+  onSelectionChange,
 }: DataTableProps<T>) {
   const [filter, setFilter] = useState("");
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>(null);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [internalSelected, setInternalSelected] = useState<Set<string>>(
+    new Set(),
+  );
+  const selected = selectedIds ?? internalSelected;
+  const setSelected = (next: Set<string>) => {
+    onSelectionChange?.(next);
+    if (selectedIds === undefined) setInternalSelected(next);
+  };
   const [scrollTop, setScrollTop] = useState(0);
   const viewportRef = useRef<HTMLDivElement>(null);
 
@@ -91,12 +103,10 @@ function DataTable<T>({
   }
 
   function toggleRow(id: string) {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelected(next);
   }
 
   function toggleAll() {
@@ -111,27 +121,27 @@ function DataTable<T>({
           onChange={(e) => setFilter(e.target.value)}
           placeholder={filterPlaceholder}
           aria-label="Filter table rows"
-          className="h-9 w-64 rounded-control border border-border bg-surface-solid px-3 text-sm text-text-primary placeholder:text-text-secondary outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="rounded-control border-border bg-surface-solid text-text-primary placeholder:text-text-secondary focus-visible:ring-ring h-9 w-64 border px-3 text-sm outline-none focus-visible:ring-3"
         />
         {selected.size > 0 && (
-          <span className="text-xs text-text-secondary">
+          <span className="text-text-secondary text-xs">
             {selected.size} selected
           </span>
         )}
       </div>
 
       <div
-        className="overflow-hidden rounded-panel border border-border"
+        className="rounded-panel border-border overflow-hidden border"
         style={{ "--cols": columns.length } as React.CSSProperties}
       >
-        <div className="grid grid-cols-[2.5rem_repeat(var(--cols),1fr)] items-center border-b border-border bg-surface-hover px-2 text-xs font-medium text-text-secondary">
+        <div className="border-border bg-surface-hover text-text-secondary grid grid-cols-[2.5rem_repeat(var(--cols),1fr)] items-center border-b px-2 text-xs font-medium">
           <span className="flex items-center justify-center py-2.5">
             <input
               type="checkbox"
               aria-label="Select all rows"
               checked={allVisibleSelected}
               onChange={toggleAll}
-              className="size-3.5 accent-text-primary"
+              className="accent-text-primary size-3.5"
             />
           </span>
           {columns.map((col) => (
@@ -141,7 +151,7 @@ function DataTable<T>({
               onClick={() => col.sortValue && toggleSort(col.id)}
               className={cn(
                 "flex items-center gap-1 px-2 py-2.5 text-left",
-                col.sortValue && "cursor-pointer hover:text-text-primary",
+                col.sortValue && "hover:text-text-primary cursor-pointer",
               )}
             >
               {col.header}
@@ -153,7 +163,10 @@ function DataTable<T>({
                     <ArrowDown className="size-3" aria-hidden="true" />
                   )
                 ) : (
-                  <ArrowUpDown className="size-3 opacity-40" aria-hidden="true" />
+                  <ArrowUpDown
+                    className="size-3 opacity-40"
+                    aria-hidden="true"
+                  />
                 ))}
             </button>
           ))}
@@ -163,7 +176,7 @@ function DataTable<T>({
           ref={viewportRef}
           onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
           style={{ maxHeight }}
-          className="overflow-y-auto bg-surface-solid"
+          className="bg-surface-solid overflow-y-auto"
         >
           <div style={{ height: totalHeight, position: "relative" }}>
             {visibleRows.map((row, i) => {
@@ -179,7 +192,7 @@ function DataTable<T>({
                     width: "100%",
                   }}
                   className={cn(
-                    "grid grid-cols-[2.5rem_repeat(var(--cols),1fr)] items-center border-b border-border px-2 text-sm text-text-primary",
+                    "border-border text-text-primary grid grid-cols-[2.5rem_repeat(var(--cols),1fr)] items-center border-b px-2 text-sm",
                     selected.has(id) && "bg-surface-hover",
                   )}
                 >
@@ -189,7 +202,7 @@ function DataTable<T>({
                       aria-label={`Select row ${id}`}
                       checked={selected.has(id)}
                       onChange={() => toggleRow(id)}
-                      className="size-3.5 accent-text-primary"
+                      className="accent-text-primary size-3.5"
                     />
                   </span>
                   {columns.map((col) => (

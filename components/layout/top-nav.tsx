@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { Bell, Boxes, Menu, Search, Sparkles, User } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState, useTransition, type FormEvent } from "react";
 
 import {
   Popover,
@@ -13,14 +14,20 @@ import { Select } from "@/components/ui/select";
 import { SearchInput } from "@/components/shared/search-input";
 import { StatusChip } from "@/components/shared/status-chip";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { setLocale } from "@/lib/actions/locale";
+import { LOCALES, type Locale } from "@/i18n/locales";
 import { MOCK_NOTIFICATIONS } from "@/lib/mock/notifications";
 import { useSidebar } from "@/lib/hooks/use-sidebar";
 
-const LANGUAGES = [
-  { value: "en", label: "English" },
-  { value: "ar", label: "Arabic" },
-  { value: "fr", label: "French" },
-];
+const LANGUAGE_LABELS: Record<Locale, string> = {
+  en: "English",
+  ar: "العربية",
+};
+const LANGUAGES = LOCALES.map((value) => ({
+  value,
+  label: LANGUAGE_LABELS[value],
+}));
+
 const COUNTRIES = [
   { value: "global", label: "Global" },
   { value: "eg", label: "Egypt" },
@@ -33,13 +40,14 @@ const WORKSPACES = [
 ];
 
 function IngestionPulse() {
+  const t = useTranslations("topbar");
   return (
     <div className="border-border bg-surface-solid text-text-secondary hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs xl:flex">
       <span className="relative flex size-2">
         <span className="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-75" />
         <span className="bg-success relative inline-flex size-2 rounded-full" />
       </span>
-      Live ingestion
+      {t("liveIngestion")}
     </div>
   );
 }
@@ -57,10 +65,11 @@ function AiModelBadge() {
 }
 
 function NotificationsMenu() {
+  const t = useTranslations("topbar");
   return (
     <Popover>
       <PopoverTrigger
-        aria-label="Notifications"
+        aria-label={t("notifications")}
         className="rounded-control border-border bg-surface-solid text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:ring-ring relative inline-flex size-9 shrink-0 items-center justify-center border transition-colors focus-visible:ring-3 focus-visible:outline-none"
       >
         <Bell className="size-4" aria-hidden="true" />
@@ -68,7 +77,7 @@ function NotificationsMenu() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80">
         <p className="text-text-primary mb-3 text-sm font-medium">
-          Notifications
+          {t("notifications")}
         </p>
         <div className="flex flex-col gap-3">
           {MOCK_NOTIFICATIONS.map((n) => (
@@ -89,10 +98,11 @@ function NotificationsMenu() {
 }
 
 function ProfileMenu() {
+  const t = useTranslations("topbar");
   return (
     <Popover>
       <PopoverTrigger
-        aria-label="Profile menu"
+        aria-label={t("profileMenu")}
         className="rounded-control border-border bg-surface-solid text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:ring-ring inline-flex size-9 shrink-0 items-center justify-center border transition-colors focus-visible:ring-3 focus-visible:outline-none"
       >
         <User className="size-4" aria-hidden="true" />
@@ -109,13 +119,13 @@ function ProfileMenu() {
             href="/settings"
             className="text-text-primary hover:bg-surface-hover rounded-[8px] px-2 py-1.5 text-sm"
           >
-            Settings
+            {t("settings")}
           </a>
           <button
             type="button"
             className="text-text-primary hover:bg-surface-hover rounded-[8px] px-2 py-1.5 text-left text-sm"
           >
-            Sign out
+            {t("signOut")}
           </button>
         </div>
       </PopoverContent>
@@ -123,8 +133,31 @@ function ProfileMenu() {
   );
 }
 
+function LanguageSelect() {
+  const locale = useLocale() as Locale;
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  function onValueChange(value: string) {
+    startTransition(async () => {
+      await setLocale(value as Locale);
+      router.refresh();
+    });
+  }
+
+  return (
+    <Select
+      options={LANGUAGES}
+      value={locale}
+      onValueChange={onValueChange}
+      className="w-28"
+    />
+  );
+}
+
 function TopNav() {
   const router = useRouter();
+  const t = useTranslations("topbar");
   const { setMobileOpen } = useSidebar();
   const [query, setQuery] = useState("");
   const [aiPrompt, setAiPrompt] = useState("");
@@ -155,7 +188,8 @@ function TopNav() {
         className="hidden max-w-xs flex-1 md:block"
       >
         <SearchInput
-          label="Global search"
+          label={t("globalSearchLabel")}
+          placeholder={t("globalSearchPlaceholder")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -167,7 +201,8 @@ function TopNav() {
       >
         <SearchInput
           variant="ai"
-          label="Ask AI"
+          label={t("askAiLabel")}
+          placeholder={t("askAiPlaceholder")}
           value={aiPrompt}
           onChange={(e) => setAiPrompt(e.target.value)}
         />
@@ -176,7 +211,7 @@ function TopNav() {
       <button
         type="button"
         onClick={() => router.push("/search")}
-        aria-label="Search"
+        aria-label={t("globalSearchLabel")}
         className="rounded-control text-text-secondary hover:bg-surface-hover hover:text-text-primary inline-flex size-9 shrink-0 items-center justify-center md:hidden"
       >
         <Search className="size-4" aria-hidden="true" />
@@ -184,7 +219,7 @@ function TopNav() {
 
       <div className="ml-auto flex items-center gap-2">
         <div className="hidden items-center gap-2 xl:flex">
-          <Select options={LANGUAGES} defaultValue="en" className="w-28" />
+          <LanguageSelect />
           <Select options={COUNTRIES} defaultValue="global" className="w-36" />
           <Select
             options={WORKSPACES}
@@ -197,7 +232,7 @@ function TopNav() {
         <AiModelBadge />
         <StatusChip
           status="success"
-          label="Systems nominal"
+          label={t("systemsNominal")}
           className="hidden xl:inline-flex"
         />
 
