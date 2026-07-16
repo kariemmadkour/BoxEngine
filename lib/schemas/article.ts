@@ -50,5 +50,10 @@ export const ArticleSchema = ClaudeExtractionSchema.extend({
   publishedAt: z.string().min(1),
   ingestedAt: z.string().min(1),
   rawBody: z.string(),
+  // Optional (not defaulted) so pre-existing real articles from before the
+  // AI provider toggle safely parse with this field simply absent. false
+  // means the AI master switch was off at ingestion time -- these fields
+  // are source-default/heuristic fallback, not a real Claude/Ollama call.
+  ai_generated: z.boolean().optional(),
 });
 export type Article = z.infer<typeof ArticleSchema>;

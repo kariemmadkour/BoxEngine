@@ -19,6 +19,7 @@ export async function storeArticle(
   raw: RawArticle,
   extraction: ClaudeExtraction,
   source: SourceConfig,
+  aiGenerated: boolean = true,
 ): Promise<string> {
   const id = computeArticleId(raw);
   const article: Article = ArticleSchema.parse({
@@ -30,6 +31,7 @@ export async function storeArticle(
     publishedAt: raw.publishedAt,
     ingestedAt: new Date().toISOString(),
     rawBody: raw.rawSummary,
+    ai_generated: aiGenerated,
     ...extraction,
   });
   await adminDb.collection("articles").doc(id).set(article);

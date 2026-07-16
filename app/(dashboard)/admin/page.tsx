@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut, ShieldCheck } from "lucide-react";
+import { AlertTriangle, LogOut, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { AdminGate } from "@/components/admin/admin-gate";
 import { GlassCard } from "@/components/shared/glass-card";
@@ -8,13 +9,25 @@ import { RateLimitMeter } from "@/components/shared/rate-limit-meter";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableColumn } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OLLAMA_MODELS, type AiProviderId, type OllamaModelId } from "@/lib/ai/env-defaults";
 import type { EngineRunLog } from "@/lib/engine/types";
 import { logout, useAuth } from "@/lib/hooks/use-auth";
 import { useAdminFirestoreStats } from "@/lib/hooks/use-admin-firestore-stats";
+import { useAiSettings, useUpdateAiSettings } from "@/lib/hooks/use-ai-settings";
 import { useAdminLogs } from "@/lib/hooks/use-admin-logs";
 import { useBuildInfo, useSecretsStatus } from "@/lib/hooks/use-admin-meta";
 import { useConnectorHealth } from "@/lib/hooks/use-sources";
 import { relativeTime } from "@/lib/utils/relative-time";
+
+const OLLAMA_MODEL_LABELS: Record<OllamaModelId, string> = {
+  "llama3.1:8b": "Llama 3.1 (8B)",
+  "llama3.3:70b": "Llama 3.3 (70B)",
+  "qwen2.5:14b": "Qwen2.5 (14B)",
+  "jais:13b": "Jais (13B)",
+};
+
+const selectClass =
+  "h-9 rounded-control border border-border bg-surface-solid px-3 text-sm text-text-primary outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring";
 
 function SectionCard({
   title,
@@ -298,6 +311,144 @@ function DeploymentsSection() {
   );
 }
 
+function AiProviderSection() {
+  const { data, isLoading, isError } = useAiSettings();
+  const update = useUpdateAiSettings();
+
+  const [aiEnabled, setAiEnabled] = useState(false);
+  const [provider, setProvider] = useState<AiProviderId>("ollama");
+  const [ollamaModel, setOllamaModel] = useState<OllamaModelId>("qwen2.5:14b");
+
+  // Sync local draft state whenever fresh server data lands (not on every
+  // render -- this is a controlled form, not a mirror of the query cache).
+  useEffect(() => {
+    if (!data) return;
+    setAiEnabled(data.aiEnabled);
+    setProvider(data.provider);
+    setOllamaModel(data.ollamaModel);
+  }, [data]);
+
+  const dirty =
+    data &&
+    (aiEnabled !== data.aiEnabled || provider !== data.provider || ollamaModel !== data.ollamaModel);
+
+  function save() {
+    update.mutate({ aiEnabled, provider, ollamaModel });
+  }
+
+  const effectiveSummary = !data
+    ? null
+    : !data.aiEnabled
+      ? "AI is OFF — ingestion stores raw articles with source-default category/country and no AI summary."
+      : data.provider === "claude"
+        ? `AI is ON via Claude Sonnet 5 (paid Anthropic API).`
+        : `AI is ON via Ollama, local model ${OLLAMA_MODEL_LABELS[data.ollamaModel]}.`;
+
+  return (
+    <SectionCard
+      title="AI Provider"
+      description="Controls every AI call the ingestion pipeline makes — the only real AI call site in the app"
+    >
+      {isLoading && <Skeleton className="h-40 rounded-panel" />}
+      {isError && <p className="text-sm text-danger">Couldn&apos;t load AI settings.</p>}
+
+      {data && (
+        <div className="flex flex-col gap-4">
+          {effectiveSummary && (
+            <p className="text-sm text-text-secondary">{effectiveSummary}</p>
+          )}
+
+          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm font-medium text-text-primary">
+            <input
+              type="checkbox"
+              checked={aiEnabled}
+              onChange={(e) => setAiEnabled(e.target.checked)}
+              className="size-4 accent-text-primary"
+            />
+            Use AI models
+          </label>
+
+          {aiEnabled && (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="ai-provider" className="text-xs text-text-secondary">
+                  Provider
+                </label>
+                <select
+                  id="ai-provider"
+                  value={provider}
+                  onChange={(e) => setProvider(e.target.value as AiProviderId)}
+                  className={selectClass}
+                >
+                  <option value="ollama">Local model (free, via Ollama)</option>
+                  <option value="claude">Claude Sonnet 5 (paid)</option>
+                </select>
+              </div>
+
+              {provider === "ollama" && (
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="ollama-model" className="text-xs text-text-secondary">
+                    Local model
+                  </label>
+                  <select
+                    id="ollama-model"
+                    value={ollamaModel}
+                    onChange={(e) => setOllamaModel(e.target.value as OllamaModelId)}
+                    className={selectClass}
+                  >
+                    {OLLAMA_MODELS.map((m) => (
+                      <option key={m} value={m}>
+                        {OLLAMA_MODEL_LABELS[m]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+          )}
+
+          {aiEnabled && provider === "claude" && (
+            <p className="flex items-start gap-1.5 text-sm text-warning">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              Uses paid Anthropic API credits for every article ingested.
+            </p>
+          )}
+
+          {aiEnabled && provider === "claude" && !data.claudeEnabledEnv && (
+            <p className="flex items-start gap-1.5 text-sm text-danger">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <code>CLAUDE_ENABLED</code> is not set to <code>true</code> in this
+              deployment&apos;s environment — a deploy-time safety flag this UI
+              can&apos;t override. Ingestion runs will fail with Claude selected
+              until an operator sets it.
+            </p>
+          )}
+
+          {aiEnabled && provider === "ollama" && (
+            <p className="text-xs text-text-secondary">
+              Requires Ollama running and reachable wherever ingestion executes
+              (<code>ollama pull {ollamaModel}</code> first). See{" "}
+              <code>docs/enterprise-upgrade-path.md</code> for deployment notes.
+            </p>
+          )}
+
+          <div className="flex items-center gap-3">
+            <Button size="sm" disabled={!dirty} loading={update.isPending} onClick={save}>
+              Save
+            </Button>
+            {update.isError && (
+              <span className="text-sm text-danger">{(update.error as Error).message}</span>
+            )}
+            {update.isSuccess && !dirty && (
+              <span className="text-sm text-success">Saved.</span>
+            )}
+          </div>
+        </div>
+      )}
+    </SectionCard>
+  );
+}
+
 function AdminContent() {
   const { user } = useAuth();
   return (
@@ -317,6 +468,7 @@ function AdminContent() {
       </div>
 
       <HealthSection />
+      <AiProviderSection />
       <div className="grid gap-4 lg:grid-cols-2">
         <FirestoreSection />
         <PipelineSection />

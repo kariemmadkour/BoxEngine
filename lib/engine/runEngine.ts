@@ -73,7 +73,7 @@ async function runSource(
 
       if (result.ok) {
         log.claudeCallsSucceeded++;
-        await storeArticle(raw, result.extraction, source);
+        await storeArticle(raw, result.extraction, source, result.aiGenerated);
         log.articlesWritten++;
       } else {
         log.claudeCallsFailed++;

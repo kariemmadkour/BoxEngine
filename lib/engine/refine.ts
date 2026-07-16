@@ -1,5 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
-
+import { generateText } from "@/lib/ai/provider";
 import type { SourceConfig } from "@/lib/schemas/source";
 import type { RawArticle, RejectReason } from "@/lib/engine/types";
 import {
@@ -8,9 +7,6 @@ import {
   type ClaudeExtraction,
 } from "@/lib/schemas/article";
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-
-const MODEL = "claude-sonnet-5";
 const MAX_BODY_CHARS = 4000;
 
 const SYSTEM_PROMPT = `You are a news intelligence analyst for the Box Intelligence platform.
@@ -62,8 +58,29 @@ function extractJson(text: string): unknown {
   return JSON.parse(stripped);
 }
 
+/** Used when the global AI master switch is off. No model call happens at
+ * all -- the article still gets stored, just without AI-generated
+ * summary/sentiment/entities, so ingestion never silently stalls just
+ * because AI is disabled. */
+function buildNonAiExtraction(raw: RawArticle, source: SourceConfig): ClaudeExtraction {
+  return {
+    category: source.defaultCategory,
+    country: source.defaultCountry,
+    language: source.defaultLanguage,
+    sentiment: "neutral",
+    importance: 5,
+    trend_score: 0,
+    ai_confidence: 0,
+    summary: raw.rawSummary.slice(0, 280) || raw.title,
+    key_takeaways: [],
+    entities: { people: [], organizations: [], locations: [] },
+    topics: [],
+    breaking: false,
+  };
+}
+
 export type RefineResult =
-  | { ok: true; extraction: ClaudeExtraction; callsMade: number }
+  | { ok: true; extraction: ClaudeExtraction; callsMade: number; aiGenerated: boolean }
   | { ok: false; reason: RejectReason; callsMade: number; detail: string };
 
 export async function refineArticle(
@@ -79,22 +96,22 @@ export async function refineArticle(
     try {
       const userPrompt =
         buildUserPrompt(raw, source) + (attempt === 1 ? STRICT_REMINDER : "");
-      // temperature is deprecated/rejected by this model — omitted rather than the
-      // spec's ~0.2, confirmed via a live 400 from the API.
-      const response = await anthropic.messages.create({
-        model: MODEL,
-        max_tokens: 1000,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: userPrompt }],
-      });
+      const text = await generateText([
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: userPrompt },
+      ]);
 
-      const textBlock = response.content.find((block) => block.type === "text");
-      if (!textBlock || textBlock.type !== "text") {
-        lastError = "Claude response had no text block";
-        continue;
+      if (text === null) {
+        // AI globally disabled -- no call was made, no retry to do.
+        return {
+          ok: true,
+          extraction: buildNonAiExtraction(raw, source),
+          callsMade: 0,
+          aiGenerated: false,
+        };
       }
 
-      lastParsed = extractJson(textBlock.text);
+      lastParsed = extractJson(text);
       break;
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);
@@ -137,5 +154,5 @@ export async function refineArticle(
     };
   }
 
-  return { ok: true, extraction: strict.data, callsMade };
+  return { ok: true, extraction: strict.data, callsMade, aiGenerated: true };
 }
