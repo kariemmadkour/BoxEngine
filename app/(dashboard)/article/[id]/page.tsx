@@ -3,8 +3,8 @@
 import { ArrowLeft, ListChecks, Link2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import dynamic from "next/dynamic";
 
-import { ArticleClusterEmbed } from "@/components/article/article-cluster-embed";
 import { ArticleHero } from "@/components/article/article-hero";
 import { ArticleMetadata } from "@/components/article/article-metadata";
 import { EntityChips } from "@/components/article/entity-chips";
@@ -16,6 +16,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryIdByLabel } from "@/config/categories";
 import { useArticle, useArticles } from "@/lib/hooks/use-articles";
 import { getMockArticleById, MOCK_ARTICLES } from "@/lib/mock/articles";
+
+// ReactFlow is a large client-only graph-rendering lib -- defer its JS
+// until an article that actually has a cluster to show mounts it.
+const ArticleClusterEmbed = dynamic(
+  () => import("@/components/article/article-cluster-embed").then((mod) => mod.ArticleClusterEmbed),
+  { ssr: false, loading: () => <Skeleton className="h-72 rounded-panel" /> },
+);
 
 export default function ArticlePage() {
   const { id } = useParams<{ id: string }>();

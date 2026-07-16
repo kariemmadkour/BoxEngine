@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Bell,
   Building2,
   FileText,
@@ -77,6 +78,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "AI Analysis",
     href: "/ai-analysis",
     icon: Sparkles,
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    href: "/analytics",
+    icon: BarChart3,
   },
   { id: "search", label: "Search", href: "/search", icon: Search },
   { id: "reports", label: "Reports", href: "/reports", icon: FileText },

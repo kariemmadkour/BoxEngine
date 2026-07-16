@@ -7,7 +7,9 @@ import {
   type ClaudeExtraction,
 } from "@/lib/schemas/article";
 import type { SourceConfig } from "@/lib/schemas/source";
-import type { RawArticle } from "@/lib/engine/types";
+import type { EngineRunLog, RawArticle } from "@/lib/engine/types";
+
+const MAX_RETAINED_RUNS = 50;
 
 function todayKey(): string {
   return new Date().toISOString().slice(0, 10);
@@ -71,4 +73,34 @@ export async function updateSourceRunState(
     },
     { merge: true },
   );
+}
+
+/**
+ * Real run history for the Administration console's Logs page -- each run
+ * is capped (rejected-article detail trimmed) to keep docs small, and the
+ * collection is pruned to the most recent MAX_RETAINED_RUNS so it doesn't
+ * grow unbounded under the 5-minute cron cadence.
+ */
+export async function persistRunLog(log: EngineRunLog): Promise<void> {
+  const trimmed: EngineRunLog = {
+    ...log,
+    sources: log.sources.map((s) => ({
+      ...s,
+      articlesRejected: s.articlesRejected.slice(0, 5),
+    })),
+  };
+
+  await adminDb.collection("runs").add(trimmed);
+
+  const overflow = await adminDb
+    .collection("runs")
+    .orderBy("startedAt", "desc")
+    .offset(MAX_RETAINED_RUNS)
+    .limit(20)
+    .get();
+  if (!overflow.empty) {
+    const batch = adminDb.batch();
+    overflow.docs.forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
+  }
 }

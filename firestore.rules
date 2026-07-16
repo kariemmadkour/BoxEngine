@@ -21,6 +21,16 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Engine run history — real operational detail (error messages, per-run
+    // counts), not public intelligence data. Gated on the `admin` custom
+    // claim set via the Admin SDK (see lib/hooks/use-auth.ts), enforced here
+    // rather than only in the UI so the client SDK can't be used to bypass
+    // the Administration console's gate.
+    match /runs/{runId} {
+      allow read: if request.auth != null && request.auth.token.admin == true;
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

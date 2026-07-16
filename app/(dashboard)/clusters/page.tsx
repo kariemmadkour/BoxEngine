@@ -1,14 +1,22 @@
 "use client";
 
 import { Network, Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 
-import { ClusterGraph } from "@/components/clusters/cluster-graph";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { GlassCard } from "@/components/shared/glass-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
 import { DEFAULT_FILTER_STATE, type FilterState } from "@/lib/filters/types";
 import { CLUSTER_GROUPS, CLUSTER_NODES } from "@/lib/mock/clusters";
+
+// ReactFlow is a large client-only graph-rendering lib -- defer its JS
+// until this route mounts instead of bundling it eagerly.
+const ClusterGraph = dynamic(
+  () => import("@/components/clusters/cluster-graph").then((mod) => mod.ClusterGraph),
+  { ssr: false, loading: () => <Skeleton className="h-[600px] rounded-panel" /> },
+);
 
 export default function StoryClustersPage() {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTER_STATE);

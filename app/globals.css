@@ -116,7 +116,7 @@
   --category-markets: #8c6b05;
   --category-sports: #be5105;
   --category-science: #0e7c70;
-  --category-health: #e40d32;
+  --category-health: #e20d32;
   --category-entertainment: #d61675;
   --category-other: #627288;
 
@@ -246,7 +246,7 @@
   --category-markets: #8c6b05;
   --category-sports: #be5105;
   --category-science: #0e7c70;
-  --category-health: #e40d32;
+  --category-health: #e20d32;
   --category-entertainment: #d61675;
   --category-other: #627288;
 
@@ -352,6 +352,22 @@
     100% {
       box-shadow: 0 0 0 24px color-mix(in srgb, var(--success) 0%, transparent);
       opacity: 0;
+    }
+  }
+
+  /* Belt-and-suspenders reduced-motion: MotionConfig(reducedMotion="user")
+     in components/shared/providers.tsx handles every Framer Motion
+     component, but plain Tailwind transitions and CSS @keyframes (glass
+     hover sweep, breaking/live pulse dots, map marker ping) live outside
+     Framer's reach -- this collapses all of it to near-instant globally. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }

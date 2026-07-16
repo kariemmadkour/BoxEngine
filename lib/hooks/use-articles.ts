@@ -65,8 +65,18 @@ async function fetchArticles(filters: Partial<FilterState>): Promise<Article[]> 
   return articles;
 }
 
+const DATE_RANGE_MS: Record<string, number> = {
+  today: 24 * 60 * 60 * 1000,
+  "7d": 7 * 24 * 60 * 60 * 1000,
+  "30d": 30 * 24 * 60 * 60 * 1000,
+};
+
 function applyClientFilters(articles: Article[], filters: Partial<FilterState>): Article[] {
+  const rangeMs = filters.dateRange ? DATE_RANGE_MS[filters.dateRange] : undefined;
+  const cutoff = rangeMs ? Date.now() - rangeMs : undefined;
+
   return articles.filter((a) => {
+    if (cutoff && new Date(a.publishedAt).getTime() < cutoff) return false;
     if (filters.language && filters.language !== "all" && a.language !== filters.language)
       return false;
     if (filters.source && filters.source !== "all" && a.sourceId !== filters.source)

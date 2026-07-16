@@ -2,7 +2,7 @@ import { ALL_SOURCES } from "@/config/sources";
 import { resolveConnector } from "@/lib/engine/connectors";
 import { isDuplicate } from "@/lib/engine/dedup";
 import { refineArticle } from "@/lib/engine/refine";
-import { storeArticle, updateSourceRunState } from "@/lib/engine/store";
+import { persistRunLog, storeArticle, updateSourceRunState } from "@/lib/engine/store";
 import { shouldSkipForRateLimit } from "@/lib/engine/rateLimiter";
 import { mapWithConcurrency } from "@/lib/engine/concurrency";
 import { computeArticleId } from "@/lib/engine/articleId";
@@ -137,11 +137,15 @@ export async function runEngine(
     },
   );
 
-  return {
+  const runLog: EngineRunLog = {
     startedAt: startedAt.toISOString(),
     finishedAt: finishedAt.toISOString(),
     durationMs: finishedAt.getTime() - startedAt.getTime(),
     sources: results,
     totals,
   };
+
+  await persistRunLog(runLog);
+
+  return runLog;
 }
