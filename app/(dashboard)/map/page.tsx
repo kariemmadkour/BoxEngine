@@ -1,6 +1,7 @@
 "use client";
 
 import { Globe2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
@@ -19,6 +20,7 @@ const WorldMap = dynamic(
 );
 
 export default function MapPage() {
+  const t = useTranslations("map");
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTER_STATE);
   const [selectedCountry, setSelectedCountry] = useState<CountryInfo | null>(
     null,
@@ -33,7 +35,7 @@ export default function MapPage() {
     <div className="flex min-h-[calc(100vh-8rem)] flex-col gap-4">
       <div className="flex items-center gap-2">
         <Globe2 className="text-text-primary size-5" aria-hidden="true" />
-        <h1 className="text-text-primary text-xl font-semibold">World Map</h1>
+        <h1 className="text-text-primary text-xl font-semibold">{t("title")}</h1>
       </div>
 
       <FilterBar value={filters} onChange={setFilters} />

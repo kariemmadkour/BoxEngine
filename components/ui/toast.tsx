@@ -2,6 +2,7 @@
 
 import { Toast } from "@base-ui/react/toast";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,7 @@ const typeColor = {
 } as const;
 
 function Toaster() {
+  const t = useTranslations("common");
   const { toasts } = Toast.useToastManager();
 
   return (
@@ -56,7 +58,7 @@ function Toaster() {
                 )}
               </div>
               <Toast.Close
-                aria-label="Dismiss notification"
+                aria-label={t("dismissNotification")}
                 className="text-text-secondary transition-colors hover:text-text-primary"
               >
                 <X className="size-4" aria-hidden="true" />

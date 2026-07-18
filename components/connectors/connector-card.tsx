@@ -1,18 +1,18 @@
+"use client";
+
 import { AlertCircle, Clock, Rss, Zap } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { GlassCard } from "@/components/shared/glass-card";
 import { RateLimitMeter } from "@/components/shared/rate-limit-meter";
 import { StatusChip } from "@/components/shared/status-chip";
 import type { ConnectorHealth } from "@/lib/mock/connectors";
+import { formatNumber } from "@/lib/utils/format-number";
 import { relativeTime } from "@/lib/utils/relative-time";
 
-const statusLabel = {
-  success: "Healthy",
-  warning: "Degraded",
-  danger: "Down",
-} as const;
-
 function ConnectorCard({ connector }: { connector: ConnectorHealth }) {
+  const t = useTranslations("connectors");
+  const locale = useLocale();
   return (
     <GlassCard interactive className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-2">
@@ -24,7 +24,7 @@ function ConnectorCard({ connector }: { connector: ConnectorHealth }) {
         </div>
         <StatusChip
           status={connector.status}
-          label={statusLabel[connector.status]}
+          label={t(`status.${connector.status}`)}
         />
       </div>
 
@@ -35,27 +35,27 @@ function ConnectorCard({ connector }: { connector: ConnectorHealth }) {
         </span>
         <span className="inline-flex items-center gap-1">
           <Zap className="size-3" aria-hidden="true" />
-          {connector.latencyMs}ms
+          {formatNumber(connector.latencyMs, locale)}ms
         </span>
         <span className="inline-flex items-center gap-1">
           <Clock className="size-3" aria-hidden="true" />
-          {relativeTime(connector.lastSyncAt)}
+          {relativeTime(connector.lastSyncAt, locale)}
         </span>
         <span>v{connector.version}</span>
       </div>
 
       <RateLimitMeter
-        label="Rate limit"
+        label={t("rateLimit")}
         used={connector.rateLimitUsed}
         limit={connector.rateLimitTotal}
       />
 
       <div className="text-text-secondary flex items-center justify-between text-xs">
-        <span>{connector.requestsToday.toLocaleString()} requests today</span>
+        <span>{t("requestsToday", { count: formatNumber(connector.requestsToday, locale) })}</span>
         {connector.errorsToday > 0 && (
           <span className="text-danger inline-flex items-center gap-1">
             <AlertCircle className="size-3" aria-hidden="true" />
-            {connector.errorsToday} errors
+            {t("errorsToday", { count: formatNumber(connector.errorsToday, locale) })}
           </span>
         )}
       </div>

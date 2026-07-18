@@ -1,13 +1,16 @@
 import { Bell } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PlaceholderPage } from "@/components/shared/placeholder-page";
 
-export default function AlertsPage() {
+export default async function AlertsPage() {
+  const tNav = await getTranslations("nav");
+  const tPlaceholders = await getTranslations("placeholders");
   return (
     <PlaceholderPage
-      title="Alerts"
+      title={tNav("alerts")}
       icon={Bell}
-      description="Configure alert rules for breaking news, entities, or trend thresholds."
+      description={tPlaceholders("alerts")}
     />
   );
 }

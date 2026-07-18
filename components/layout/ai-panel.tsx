@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { AiPanelContent } from "@/components/layout/ai-panel-content";
 import { useSidebar } from "@/lib/hooks/use-sidebar";
@@ -10,6 +11,7 @@ const APPLE_EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Desktop-only collapsible right column. Mobile uses AiPanelSheet instead. */
 function AiPanel() {
+  const t = useTranslations("aiPanel");
   const { aiPanelOpen, toggleAiPanel } = useSidebar();
 
   return (
@@ -22,7 +24,7 @@ function AiPanel() {
         type="button"
         onClick={toggleAiPanel}
         aria-label={
-          aiPanelOpen ? "Collapse AI Assistant" : "Expand AI Assistant"
+          aiPanelOpen ? t("collapseAria") : t("expandAria")
         }
         className="border-border text-text-secondary hover:bg-surface-hover hover:text-text-primary flex h-12 items-center justify-center gap-2 border-b transition-colors"
       >

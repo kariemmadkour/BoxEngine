@@ -16,7 +16,7 @@
     "publishers": "Publishers",
     "ai-analysis": "AI Analysis",
     "analytics": "Analytics",
-    "search": "Search",
+    "search": "Discover",
     "reports": "Reports",
     "alerts": "Alerts",
     "sources": "Sources",
@@ -37,7 +37,19 @@
     "signOut": "Sign out",
     "language": "Language",
     "country": "Country",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "openNavigation": "Open navigation",
+    "analystRole": "Analyst",
+    "countryOptions": {
+      "global": "Global",
+      "eg": "Egypt",
+      "us": "United States",
+      "gb": "United Kingdom"
+    },
+    "workspaceOptions": {
+      "default": "Default Workspace",
+      "newsroom": "Newsroom Team"
+    }
   },
   "common": {
     "apply": "Apply",
@@ -49,11 +61,505 @@
     "close": "Close",
     "viewAll": "View all",
     "loading": "Loading…",
-    "comingLaterTitle": "{title} is coming in a later phase"
+    "comingLaterTitle": "{title} is coming in a later phase",
+    "somethingWentWrong": "Something went wrong",
+    "filterRowsPlaceholder": "Filter rows…",
+    "filterTableAriaLabel": "Filter table rows",
+    "selectAllRowsAriaLabel": "Select all rows",
+    "selectRowAriaLabel": "Select row {id}",
+    "selectedCount": "{count} selected",
+    "selectPlaceholder": "Select…",
+    "dismissNotification": "Dismiss notification",
+    "closePanel": "Close panel",
+    "meterValueText": "{formatted} of {limit} requests"
   },
   "emptyState": {
     "defaultTitle": "Nothing here yet",
     "defaultDescription": "Try adjusting your filters or check back later."
+  },
+  "sentiment": {
+    "positive": "positive",
+    "neutral": "neutral",
+    "negative": "negative"
+  },
+  "live": {
+    "title": "Live Intelligence",
+    "feedTitle": "Live intelligence feed",
+    "articleCount": "{count} articles",
+    "errorTitle": "Couldn't load articles",
+    "errorDescription": "Failed to read the articles collection from Firestore.",
+    "emptyTitle": "No articles match these filters",
+    "emptyDescription": "Try widening your category, country, or date range."
+  },
+  "feed": {
+    "breaking": "Breaking",
+    "clusterOf": "Cluster of {count}",
+    "trend": "Trend",
+    "importance": "Importance",
+    "aiConfidence": "AI confidence",
+    "whyThisMatters": "This story is trending in {category} with a trend score of {trendScore}/100 and {sentiment} sentiment. AI extracted {entityCount} entities with {confidence}% confidence."
+  },
+  "hero": {
+    "eyebrow": "Box Intelligence",
+    "title": "Global Intelligence Platform",
+    "subtitle": "Real-time ingestion, AI refinement, and search across the world's news — surfaced the moment it happens."
+  },
+  "kpis": {
+    "platformMetrics": "Platform metrics",
+    "aiProviderUsage": "AI provider usage",
+    "infrastructure": "Infrastructure",
+    "connectorHealth": "Connector Health",
+    "aiCoverage": "AI Coverage",
+    "articles-ingested": "Articles Ingested",
+    "stories-today": "Stories Today",
+    "trending-topics": "Trending Topics",
+    "countries": "Countries",
+    "languages": "Languages",
+    "ai-summaries": "AI Summaries",
+    "entities-extracted": "Entities Extracted",
+    "publishers": "Publishers",
+    "active-connectors": "Active Connectors"
+  },
+  "placeholders": {
+    "breaking": "High-importance, high-velocity stories surfaced the moment they break.",
+    "trending": "Topics and stories climbing fastest in trend score right now.",
+    "topics": "Browse coverage by extracted topic tag.",
+    "entities": "People, organizations, and locations extracted across all coverage.",
+    "companies": "Coverage grouped by the organizations mentioned most.",
+    "countries": "Coverage grouped by country, sourced from every connected region.",
+    "sports": "Sports coverage, filtered and ranked by trend score.",
+    "markets": "Business and markets coverage, filtered and ranked by trend score.",
+    "social": "Social discussion volume layered on top of article coverage.",
+    "publishers": "Every connected publisher, with volume and reliability metrics.",
+    "alerts": "Configure alert rules for breaking news, entities, or trend thresholds.",
+    "settings": "Personal preferences for language, notifications, and appearance."
+  },
+  "categories": {
+    "world": "World",
+    "politics": "Politics",
+    "business": "Business",
+    "technology": "Technology",
+    "markets": "Markets",
+    "sports": "Sports",
+    "science": "Science",
+    "health": "Health",
+    "entertainment": "Entertainment",
+    "other": "Other"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "sampleSize": "{count} recent articles",
+    "errorTitle": "Couldn't load analytics",
+    "errorDescription": "Failed to read real article data from Firestore.",
+    "emptyTitle": "No articles yet",
+    "emptyDescription": "Once ingestion writes real articles, charts will populate automatically.",
+    "tabs": {
+      "content": "Content",
+      "geography": "Geography",
+      "performance": "Performance"
+    },
+    "charts": {
+      "categoryDistribution": {
+        "title": "Category distribution",
+        "description": "{count} recent articles, sized by real volume"
+      },
+      "languageDistribution": {
+        "title": "Language distribution"
+      },
+      "publisherRankings": {
+        "title": "Publisher rankings",
+        "description": "Top 10 by article count"
+      },
+      "trendVelocity": {
+        "title": "Trend velocity",
+        "description": "Average trend score per hour published"
+      },
+      "countryComparison": {
+        "title": "Country comparison",
+        "description": "Top 10 countries by article count"
+      },
+      "categoryCountryActivity": {
+        "title": "Category × country activity",
+        "description": "Darker = more real articles in that category from that country"
+      },
+      "ingestionActivity": {
+        "title": "Ingestion activity",
+        "description": "Real articles ingested per hour"
+      },
+      "aiConfidenceTrend": {
+        "title": "AI confidence & trend by category",
+        "description": "Average Claude confidence and trend score per category"
+      },
+      "trendVsImportance": {
+        "title": "Trend vs importance",
+        "description": "Each point is a real article; size = AI confidence"
+      },
+      "topicMix": {
+        "title": "Topic mix",
+        "description": "Leading topic per article, real Claude extraction",
+        "centerLabel": "topics"
+      },
+      "publisherCategoryFlow": {
+        "title": "Publisher → category flow",
+        "description": "Which publishers feed which categories"
+      }
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "defaultTitle": "Box Intelligence Report",
+    "articlesInScope": "{count} articles in scope",
+    "reportTitleLabel": "Report title",
+    "scopeLabel": "Scope",
+    "includeArticleList": "Include full article list (otherwise summary + breakdowns only)",
+    "errorTitle": "Couldn't load report data",
+    "errorDescription": "Failed to read articles from Firestore.",
+    "emptyTitle": "No articles match this scope",
+    "emptyDescription": "Widen the filters above to include more real articles.",
+    "preview": "Preview",
+    "articles": "Articles",
+    "breaking": "Breaking",
+    "avgImportance": "Avg importance",
+    "avgConfidence": "Avg AI confidence",
+    "formats": {
+      "csv": "CSV",
+      "md": "Markdown",
+      "json": "JSON",
+      "pdf": "PDF",
+      "pptx": "PowerPoint",
+      "xlsx": "Excel"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "signOut": "Sign out",
+    "health": {
+      "title": "Health",
+      "description": "Aggregate real status across the ingestion pipeline",
+      "connectorsHealthy": "Connectors healthy",
+      "connectorsDanger": "Connectors in danger",
+      "realArticles": "Real articles",
+      "runsLogged": "Runs logged"
+    },
+    "firestore": {
+      "title": "Firestore",
+      "description": "Real document counts, native mode, project boxnewsbooster"
+    },
+    "pipeline": {
+      "title": "Scheduler, Queues & Functions",
+      "description": "Real architecture — no fabricated services",
+      "schedulerLabel": "Scheduler:",
+      "schedulerText": "Vercel Cron hits <code>/api/engine/run</code> on <code>*/5 * * * *</code> (every 5 minutes); each source's own rate limiter decides whether it's actually due.",
+      "queuesLabel": "Queues:",
+      "queuesText": "No message queue — each cron tick runs ingestion synchronously across sources with bounded concurrency (5 concurrent Claude calls).",
+      "functionsLabel": "Functions:",
+      "functionsText": "No Cloud Functions deployed — ingestion runs as a Next.js API route, not a separate serverless function."
+    },
+    "dataPlatform": {
+      "title": "BigQuery & Vertex AI",
+      "description": "Not part of this architecture",
+      "bigQueryText": "BigQuery — not used. Analytics are computed client-side from the same Firestore article sample the rest of the app reads.",
+      "vertexText": "Vertex AI — not used. AI refinement calls the Anthropic API (claude-sonnet-5) directly, not Vertex's model garden."
+    },
+    "secrets": {
+      "title": "Secrets",
+      "description": "Presence only — values are never sent to the client",
+      "error": "Couldn't load secrets status.",
+      "set": "Set",
+      "missing": "Missing"
+    },
+    "logs": {
+      "title": "Logs",
+      "description": "Real engine run history, most recent 20 runs",
+      "error": "Couldn't load run logs.",
+      "empty": "No runs logged yet — trigger <code>/api/engine/run</code> to populate this.",
+      "columns": {
+        "started": "Started",
+        "duration": "Duration",
+        "fetched": "Fetched",
+        "written": "Written",
+        "rejected": "Rejected",
+        "claude": "Claude calls",
+        "ok": "ok"
+      }
+    },
+    "monitoring": {
+      "title": "Monitoring & Usage",
+      "description": "Real per-source quota usage (see Connectors for full detail)",
+      "empty": "No sources configured yet."
+    },
+    "billing": {
+      "title": "Billing",
+      "description": "No billing API integrated — real usage proxies + links to the real consoles",
+      "firestoreBilled": "Firestore reads/writes are billed by Google Cloud;",
+      "firestoreLink": "view real usage in Firebase Console",
+      "claudeBilled": "Claude API usage is billed by Anthropic;",
+      "claudeLink": "view real usage in the Anthropic Console"
+    },
+    "deployments": {
+      "title": "Deployments",
+      "description": "What's actually running right now",
+      "commit": "Commit",
+      "branch": "Branch",
+      "nextVersion": "Next.js",
+      "environment": "Environment"
+    },
+    "aiProvider": {
+      "title": "AI Provider",
+      "description": "Controls every AI call the ingestion pipeline makes — the only real AI call site in the app",
+      "error": "Couldn't load AI settings.",
+      "summaryOff": "AI is OFF — ingestion stores raw articles with source-default category/country and no AI summary.",
+      "summaryClaude": "AI is ON via Claude Sonnet 5 (paid Anthropic API).",
+      "summaryOllama": "AI is ON via Ollama, local model {model}.",
+      "useAiModels": "Use AI models",
+      "providerLabel": "Provider",
+      "providerOllama": "Local model (free, via Ollama)",
+      "providerClaude": "Claude Sonnet 5 (paid)",
+      "localModelLabel": "Local model",
+      "claudeWarning": "Uses paid Anthropic API credits for every article ingested.",
+      "claudeEnvWarning": "<code>CLAUDE_ENABLED</code> is not set to <code>true</code> in this deployment's environment — a deploy-time safety flag this UI can't override. Ingestion runs will fail with Claude selected until an operator sets it.",
+      "ollamaNote": "Requires Ollama running and reachable wherever ingestion executes (<code>ollama pull {model}</code> first). See <code>docs/enterprise-upgrade-path.md</code> for deployment notes.",
+      "save": "Save",
+      "saved": "Saved."
+    }
+  },
+  "adminGate": {
+    "notAdminTitle": "This account isn't an admin",
+    "signInRequiredTitle": "Sign in required",
+    "notAdminDescription": "Signed in as {email}, which doesn't have admin access.",
+    "signInRequiredDescription": "The Administration console is restricted to admin accounts.",
+    "switchAccount": "Switch account",
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "login": {
+    "title": "Administration sign-in",
+    "subtitle": "Admin-only. Everyone else should use the regular dashboard.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "errors": {
+      "invalidCredential": "Incorrect email or password.",
+      "tooManyRequests": "Too many attempts. Try again shortly.",
+      "generic": "Couldn't sign in. Please try again."
+    }
+  },
+  "article": {
+    "backToFeed": "Back to feed",
+    "backToLive": "Back to Live Intelligence",
+    "errorTitle": "Couldn't load this article",
+    "errorDescription": "Failed to read the article from Firestore.",
+    "notFoundTitle": "Article not found",
+    "notFoundDescription": "This article may have been removed or the link is incorrect.",
+    "keyTakeaways": "Key takeaways",
+    "originalSource": "Original source",
+    "breaking": "Breaking",
+    "signal": "Signal",
+    "sentiment": "Sentiment",
+    "importance": "Importance",
+    "trendScore": "Trend score",
+    "aiConfidence": "AI confidence",
+    "entities": {
+      "people": "People",
+      "organizations": "Organizations",
+      "locations": "Locations",
+      "topics": "Topics"
+    },
+    "relatedStories": "Related stories",
+    "storyCluster": "Story cluster"
+  },
+  "search": {
+    "title": "AI Search",
+    "subtitle": "Ask a question in natural language about today's coverage.",
+    "askAi": "Ask AI",
+    "emptyTitle": "Ask Box Intelligence anything",
+    "emptyDescription": "Try one of the example queries above, or type your own.",
+    "timeline": "Timeline",
+    "coverageVolume": "Coverage volume",
+    "storyCluster": "Story cluster",
+    "relatedArticles": "{count} related articles",
+    "sources": "Sources",
+    "articlesCount": "{count} articles",
+    "extractedEntities": "Extracted entities",
+    "composing": "Composing result…"
+  },
+  "connectors": {
+    "title": "Connectors",
+    "healthyCount": "{healthy}/{total} healthy",
+    "errorTitle": "Couldn't load connectors",
+    "errorDescription": "Failed to read the sources collection from Firestore.",
+    "status": {
+      "success": "Healthy",
+      "warning": "Degraded",
+      "danger": "Down"
+    },
+    "rateLimit": "Rate limit",
+    "requestsToday": "{count} requests today",
+    "errorsToday": "{count} errors"
+  },
+  "sources": {
+    "title": "Sources",
+    "rowsCount": "{count} rows",
+    "importCsv": "Import CSV",
+    "exportCsv": "Export CSV",
+    "exportCompleteTitle": "Export complete",
+    "exportCompleteDescription": "{label} ({count} rows).",
+    "filteredView": "Filtered view",
+    "selectedRows": "Selected rows",
+    "importParsedTitle": "Import parsed",
+    "importParsedDescription": "{rows} rows across {columns} columns. Real ingestion into the source registry lands in Phase 4.",
+    "actionAppliedTitle": "{action} applied",
+    "bulkActionDescription": "{count} source(s) affected (mock — Phase 4 wires this to the live registry).",
+    "selectedCount": "{count} selected",
+    "enable": "Enable",
+    "pause": "Pause",
+    "exportSelected": "Export selected",
+    "delete": "Delete",
+    "clearSelection": "Clear selection",
+    "filterPlaceholder": "Filter by name or country…",
+    "statusOptions": {
+      "all": "All statuses",
+      "active": "Active",
+      "paused": "Paused",
+      "error": "Error"
+    },
+    "priorityOptions": {
+      "all": "All priorities",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "allCategories": "All categories",
+    "columns": {
+      "name": "Name",
+      "country": "Country",
+      "language": "Language",
+      "priority": "Priority",
+      "category": "Category",
+      "connector": "Connector",
+      "health": "Health",
+      "status": "Status",
+      "lastSync": "Last sync"
+    }
+  },
+  "map": {
+    "title": "World Map",
+    "coverageDensity": "Coverage density",
+    "trackedArticles": "Tracked articles",
+    "recentCoverage": "Recent coverage",
+    "noArticlesTitle": "No mock articles for this country",
+    "noArticlesDescription": "Real per-country coverage arrives once ingestion is connected in Phase 4."
+  },
+  "clusters": {
+    "title": "Story Clusters",
+    "timeline": "Timeline",
+    "articleCount": "{count} articles",
+    "trend": "Trend"
+  },
+  "aiAnalysis": {
+    "title": "AI Analysis",
+    "whyThisMatters": "Why this matters",
+    "emergingTrend": "Emerging trend",
+    "potentialImpact": "Potential impact",
+    "relatedEvents": "Related events",
+    "historicalComparison": "Historical comparison",
+    "prediction": "Prediction",
+    "confidence": "Confidence",
+    "sourcesUsed": "Sources used",
+    "modelOutputWorkspace": "Model output workspace",
+    "workspace": {
+      "tabs": {
+        "classification": "Classification",
+        "summarization": "Summarization",
+        "ner": "NER",
+        "topics": "Topics",
+        "keywords": "Keywords",
+        "sentiment": "Sentiment",
+        "embeddings": "Embeddings",
+        "trend": "Trend Score",
+        "reasoning": "Reasoning",
+        "confidence": "Confidence",
+        "raw": "Raw JSON"
+      },
+      "sourceLength": "Source length:",
+      "summaryLength": "Summary length:",
+      "summaryChars": "{count} chars",
+      "noneDetected": "None detected",
+      "entitiesExtractedTotal": "{count} entities extracted total.",
+      "polarity": "Polarity",
+      "negative": "Negative",
+      "neutral": "Neutral",
+      "positive": "Positive",
+      "embeddingIntro": "1536-dimension embedding vector (first 8 dimensions shown):",
+      "currentTrendScore": "Current trend score",
+      "reasoningText": "Classified as {category} based on dominant terminology in the title and body. Sentiment scored {sentiment} given the framing of outcomes described. Importance ({importance}/10) reflects entity prominence and topical breadth ({topicsCount} topics, {entitiesCount} entities). Trend score of {trendScore} derived from coverage velocity signals at ingestion time.",
+      "overallConfidence": "Overall confidence",
+      "classificationConfidence": "Classification confidence",
+      "nerConfidence": "NER confidence",
+      "sentimentConfidence": "Sentiment confidence"
+    }
+  },
+  "sidebar": {
+    "brandName": "Box Intelligence",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "collapse": "Collapse"
+  },
+  "statusBar": {
+    "connected": "Connected",
+    "queueDepth": "Queue depth:",
+    "lastSync": "Last sync:",
+    "minutesAgo": "{count} min ago",
+    "production": "production",
+    "development": "development"
+  },
+  "aiPanel": {
+    "title": "AI Assistant",
+    "intro": "Ask me anything about today's coverage — trends, clusters, entities, or a specific country or company.",
+    "tryAsking": "Try asking",
+    "collapseAria": "Collapse AI Assistant",
+    "expandAria": "Expand AI Assistant",
+    "openAria": "Open AI Assistant",
+    "closeAria": "Close AI Assistant"
+  },
+  "themeToggle": {
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  },
+  "discover": {
+    "title": "Discover",
+    "subtitle": "AI-ranked news from live providers — pick a country feed or search a keyword.",
+    "modeCountry": "Country Feed",
+    "modeKeyword": "Keyword Search",
+    "countryLabel": "Country",
+    "keywordLabel": "Keyword",
+    "keywordPlaceholder": "e.g. Tesla",
+    "searchButton": "Search",
+    "errorTitle": "Couldn't load stories",
+    "emptyTitle": "No stories found",
+    "emptyDescription": "Try a different country or keyword.",
+    "providerSummary": "{ok}/{total} providers responded",
+    "aiDisabledNotice": "AI ranking is off — showing stories sorted by recency",
+    "breaking": "Breaking",
+    "lowQualitySource": "Low-quality source",
+    "importance": "Importance",
+    "viewOriginal": "View original source",
+    "rewriteButton": "Rewrite for Box Intelligence",
+    "panelLabel": "Panel",
+    "publishButton": "Publish",
+    "signInToPublish": "Sign in with an admin account to publish this story.",
+    "signIn": "Sign in",
+    "rewriteFailedTitle": "Rewrite failed",
+    "publishSuccessTitle": "Published",
+    "publishSuccessDescription": "Story published to {panel}.",
+    "publishFailedTitle": "Publish failed",
+    "panels": {
+      "Box News": "Box News",
+      "Box Sports": "Box Sports",
+      "Box Business": "Box Business",
+      "Box Tech": "Box Tech",
+      "Box World": "Box World"
+    }
   },
   "filterBar": {
     "category": "Category",
@@ -86,6 +592,15 @@
     "sortImportant": "Most important",
     "sortTrending": "Trending",
     "sortDiscussed": "Most discussed",
-    "resultsCount": "{count} results"
+    "resultsCount": "{count} results",
+    "sheetDescription": "Refine results with additional criteria.",
+    "allClusters": "All clusters",
+    "allTopics": "All topics",
+    "entityPlaceholder": "e.g. Anthropic, Jensen Huang…",
+    "clearAllFiltersAria": "Clear all filters",
+    "dateToday": "Today",
+    "dateLast7Days": "Last 7 days",
+    "dateLast30Days": "Last 30 days",
+    "dateAllTime": "All time"
   }
 }

@@ -1,10 +1,12 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { ResponsiveContainer, Tooltip, Treemap } from "recharts";
 
 import { getCategoryIdByLabel, getCategory } from "@/config/categories";
 import type { CountEntry } from "@/lib/hooks/use-analytics";
 import { tooltipStyle } from "@/components/charts/chart-theme";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface CategoryTreemapProps {
   data: CountEntry[];
@@ -20,6 +22,8 @@ interface TreemapContentProps {
 }
 
 function TreemapCell({ x = 0, y = 0, width = 0, height = 0, name = "", value = 0 }: TreemapContentProps) {
+  const tCategories = useTranslations("categories");
+  const locale = useLocale();
   const categoryId = getCategoryIdByLabel(name);
   const fill = `var(--${getCategory(categoryId).token})`;
   const showLabel = width > 60 && height > 32;
@@ -35,10 +39,10 @@ function TreemapCell({ x = 0, y = 0, width = 0, height = 0, name = "", value = 0
       {showLabel && (
         <>
           <text x={x + 8} y={y + 20} fill="var(--bg)" fontSize={12} fontWeight={600}>
-            {name}
+            {tCategories(categoryId)}
           </text>
           <text x={x + 8} y={y + 36} fill="var(--bg)" fontSize={11} opacity={0.85}>
-            {value}
+            {formatNumber(value, locale)}
           </text>
         </>
       )}
@@ -47,6 +51,8 @@ function TreemapCell({ x = 0, y = 0, width = 0, height = 0, name = "", value = 0
 }
 
 function CategoryTreemap({ data }: CategoryTreemapProps) {
+  const tCategories = useTranslations("categories");
+  const locale = useLocale();
   const treemapData = data.map((d) => ({ name: d.label, value: d.count }));
   return (
     <div className="h-72 w-full">
@@ -59,7 +65,13 @@ function CategoryTreemap({ data }: CategoryTreemapProps) {
           content={<TreemapCell />}
           isAnimationActive={false}
         >
-          <Tooltip contentStyle={tooltipStyle} />
+          <Tooltip
+            contentStyle={tooltipStyle}
+            formatter={(value, _name, item: { payload?: { name?: string } }) => [
+              formatNumber(Number(value), locale),
+              tCategories(getCategoryIdByLabel(item?.payload?.name ?? "")),
+            ]}
+          />
         </Treemap>
       </ResponsiveContainer>
     </div>

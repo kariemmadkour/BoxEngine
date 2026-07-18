@@ -1,9 +1,11 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { CHART_PALETTE } from "@/components/charts/chart-theme";
 import type { CountEntry } from "@/lib/hooks/use-analytics";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface TopicSunburstProps {
   data: CountEntry[];
@@ -32,6 +34,8 @@ function arcPath(startAngle: number, endAngle: number, innerR: number, outerR: n
  * to nest), so this is one ring sized by frequency rather than a fake
  * multi-level tree. */
 function TopicSunburst({ data }: TopicSunburstProps) {
+  const t = useTranslations("analytics.charts");
+  const locale = useLocale();
   const [hovered, setHovered] = useState<CountEntry | null>(null);
   const total = data.reduce((sum, d) => sum + d.count, 0);
   if (total === 0) return null;
@@ -47,7 +51,7 @@ function TopicSunburst({ data }: TopicSunburstProps) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <svg width={SIZE} height={SIZE} role="img" aria-label="Topic frequency sunburst">
+      <svg width={SIZE} height={SIZE} role="img" aria-label={t("topicMix.title")}>
         {arcs.map((a) => (
           <path
             key={a.key}
@@ -60,7 +64,7 @@ function TopicSunburst({ data }: TopicSunburstProps) {
             onMouseLeave={() => setHovered(null)}
           >
             <title>
-              {a.label}: {a.count}
+              {a.label}: {formatNumber(a.count, locale)}
             </title>
           </path>
         ))}
@@ -72,10 +76,10 @@ function TopicSunburst({ data }: TopicSunburstProps) {
           fontWeight={600}
           fill="var(--text-primary)"
         >
-          {hovered ? hovered.count : total}
+          {formatNumber(hovered ? hovered.count : total, locale)}
         </text>
         <text x={CENTER} y={CENTER + 14} textAnchor="middle" fontSize={10} fill="var(--text-secondary)">
-          {hovered ? hovered.label.slice(0, 14) : "topics"}
+          {hovered ? hovered.label.slice(0, 14) : t("topicMix.centerLabel")}
         </text>
       </svg>
       <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-text-secondary">

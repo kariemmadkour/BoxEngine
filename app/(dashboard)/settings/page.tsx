@@ -1,13 +1,16 @@
 import { Settings } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PlaceholderPage } from "@/components/shared/placeholder-page";
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const tNav = await getTranslations("nav");
+  const tPlaceholders = await getTranslations("placeholders");
   return (
     <PlaceholderPage
-      title="Settings"
+      title={tNav("settings")}
       icon={Settings}
-      description="Personal preferences for language, notifications, and appearance."
+      description={tPlaceholders("settings")}
     />
   );
 }

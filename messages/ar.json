@@ -16,7 +16,7 @@
     "publishers": "الناشرون",
     "ai-analysis": "تحليل الذكاء الاصطناعي",
     "analytics": "التحليلات",
-    "search": "بحث",
+    "search": "اكتشف",
     "reports": "التقارير",
     "alerts": "التنبيهات",
     "sources": "المصادر",
@@ -37,7 +37,19 @@
     "signOut": "تسجيل الخروج",
     "language": "اللغة",
     "country": "الدولة",
-    "workspace": "مساحة العمل"
+    "workspace": "مساحة العمل",
+    "openNavigation": "فتح التنقل",
+    "analystRole": "محلل",
+    "countryOptions": {
+      "global": "عالمي",
+      "eg": "مصر",
+      "us": "الولايات المتحدة",
+      "gb": "المملكة المتحدة"
+    },
+    "workspaceOptions": {
+      "default": "مساحة العمل الافتراضية",
+      "newsroom": "فريق غرفة الأخبار"
+    }
   },
   "common": {
     "apply": "تطبيق",
@@ -49,11 +61,505 @@
     "close": "إغلاق",
     "viewAll": "عرض الكل",
     "loading": "جارٍ التحميل…",
-    "comingLaterTitle": "{title} قادم في مرحلة لاحقة"
+    "comingLaterTitle": "{title} قادم في مرحلة لاحقة",
+    "somethingWentWrong": "حدث خطأ ما",
+    "filterRowsPlaceholder": "تصفية الصفوف…",
+    "filterTableAriaLabel": "تصفية صفوف الجدول",
+    "selectAllRowsAriaLabel": "تحديد كل الصفوف",
+    "selectRowAriaLabel": "تحديد الصف {id}",
+    "selectedCount": "تم تحديد {count}",
+    "selectPlaceholder": "اختر…",
+    "dismissNotification": "إغلاق الإشعار",
+    "closePanel": "إغلاق اللوحة",
+    "meterValueText": "{formatted} من {limit} طلب"
   },
   "emptyState": {
     "defaultTitle": "لا يوجد شيء هنا بعد",
     "defaultDescription": "حاول تعديل الفلاتر أو تحقق لاحقًا."
+  },
+  "sentiment": {
+    "positive": "إيجابي",
+    "neutral": "محايد",
+    "negative": "سلبي"
+  },
+  "live": {
+    "title": "الاستخبارات المباشرة",
+    "feedTitle": "تغذية الاستخبارات المباشرة",
+    "articleCount": "{count} مقالة",
+    "errorTitle": "تعذّر تحميل المقالات",
+    "errorDescription": "فشلت قراءة مجموعة المقالات من Firestore.",
+    "emptyTitle": "لا توجد مقالات مطابقة لهذه الفلاتر",
+    "emptyDescription": "حاول توسيع الفئة أو الدولة أو النطاق الزمني."
+  },
+  "feed": {
+    "breaking": "عاجل",
+    "clusterOf": "مجموعة من {count}",
+    "trend": "الاتجاه",
+    "importance": "الأهمية",
+    "aiConfidence": "ثقة الذكاء الاصطناعي",
+    "whyThisMatters": "هذه القصة رائجة في {category} بدرجة اتجاه {trendScore}/100 ومشاعر {sentiment}. استخرج الذكاء الاصطناعي {entityCount} كيانًا بثقة {confidence}%."
+  },
+  "hero": {
+    "eyebrow": "بوكس إنتليجنس",
+    "title": "منصة الاستخبارات العالمية",
+    "subtitle": "استيعاب فوري، وتحليل بالذكاء الاصطناعي، وبحث عبر أخبار العالم — تظهر لحظة وقوعها."
+  },
+  "kpis": {
+    "platformMetrics": "مقاييس المنصة",
+    "aiProviderUsage": "استخدام مزوّد الذكاء الاصطناعي",
+    "infrastructure": "البنية التحتية",
+    "connectorHealth": "سلامة الموصلات",
+    "aiCoverage": "تغطية الذكاء الاصطناعي",
+    "articles-ingested": "المقالات المستوعبة",
+    "stories-today": "قصص اليوم",
+    "trending-topics": "المواضيع الرائجة",
+    "countries": "الدول",
+    "languages": "اللغات",
+    "ai-summaries": "ملخصات الذكاء الاصطناعي",
+    "entities-extracted": "الكيانات المستخرجة",
+    "publishers": "الناشرون",
+    "active-connectors": "الموصلات النشطة"
+  },
+  "placeholders": {
+    "breaking": "قصص عالية الأهمية وسريعة التطور تظهر لحظة وقوعها.",
+    "trending": "المواضيع والقصص الأسرع صعودًا في درجة الاتجاه الآن.",
+    "topics": "تصفح التغطية حسب وسم الموضوع المستخرج.",
+    "entities": "الأشخاص والمنظمات والأماكن المستخرجة من كل التغطية.",
+    "companies": "التغطية مجمّعة حسب المنظمات الأكثر ذكرًا.",
+    "countries": "التغطية مجمّعة حسب الدولة، من كل منطقة متصلة.",
+    "sports": "تغطية رياضية، مُصفّاة ومرتّبة حسب درجة الاتجاه.",
+    "markets": "تغطية الأعمال والأسواق، مُصفّاة ومرتّبة حسب درجة الاتجاه.",
+    "social": "حجم النقاش على وسائل التواصل الاجتماعي فوق تغطية المقالات.",
+    "publishers": "كل ناشر متصل، مع مقاييس الحجم والموثوقية.",
+    "alerts": "إعداد قواعد التنبيهات للأخبار العاجلة أو الكيانات أو عتبات الاتجاه.",
+    "settings": "التفضيلات الشخصية للغة والإشعارات والمظهر."
+  },
+  "categories": {
+    "world": "العالم",
+    "politics": "سياسة",
+    "business": "أعمال",
+    "technology": "تقنية",
+    "markets": "أسواق",
+    "sports": "رياضة",
+    "science": "علوم",
+    "health": "صحة",
+    "entertainment": "ترفيه",
+    "other": "أخرى"
+  },
+  "analytics": {
+    "title": "التحليلات",
+    "sampleSize": "{count} مقالة حديثة",
+    "errorTitle": "تعذّر تحميل التحليلات",
+    "errorDescription": "فشلت قراءة بيانات المقالات الحقيقية من Firestore.",
+    "emptyTitle": "لا توجد مقالات بعد",
+    "emptyDescription": "بمجرد أن يكتب الاستيعاب مقالات حقيقية، ستُملأ الرسوم البيانية تلقائيًا.",
+    "tabs": {
+      "content": "المحتوى",
+      "geography": "الجغرافيا",
+      "performance": "الأداء"
+    },
+    "charts": {
+      "categoryDistribution": {
+        "title": "توزيع الفئات",
+        "description": "{count} مقالة حديثة، بحجم يعكس الحجم الفعلي"
+      },
+      "languageDistribution": {
+        "title": "توزيع اللغات"
+      },
+      "publisherRankings": {
+        "title": "تصنيف الناشرين",
+        "description": "أفضل 10 حسب عدد المقالات"
+      },
+      "trendVelocity": {
+        "title": "سرعة الاتجاه",
+        "description": "متوسط درجة الاتجاه لكل ساعة نشر"
+      },
+      "countryComparison": {
+        "title": "مقارنة الدول",
+        "description": "أفضل 10 دول حسب عدد المقالات"
+      },
+      "categoryCountryActivity": {
+        "title": "نشاط الفئة × الدولة",
+        "description": "كلما زاد الغموق، زاد عدد المقالات الحقيقية لتلك الفئة من تلك الدولة"
+      },
+      "ingestionActivity": {
+        "title": "نشاط الاستيعاب",
+        "description": "المقالات الحقيقية المستوعبة في كل ساعة"
+      },
+      "aiConfidenceTrend": {
+        "title": "ثقة الذكاء الاصطناعي والاتجاه حسب الفئة",
+        "description": "متوسط ثقة Claude ودرجة الاتجاه لكل فئة"
+      },
+      "trendVsImportance": {
+        "title": "الاتجاه مقابل الأهمية",
+        "description": "كل نقطة مقالة حقيقية؛ الحجم = ثقة الذكاء الاصطناعي"
+      },
+      "topicMix": {
+        "title": "مزيج المواضيع",
+        "description": "الموضوع الرئيسي لكل مقالة، مستخرج فعليًا بواسطة Claude",
+        "centerLabel": "مواضيع"
+      },
+      "publisherCategoryFlow": {
+        "title": "تدفق الناشر ← الفئة",
+        "description": "أي الناشرين يغذّون أي الفئات"
+      }
+    }
+  },
+  "reports": {
+    "title": "التقارير",
+    "defaultTitle": "تقرير بوكس إنتليجنس",
+    "articlesInScope": "{count} مقالة ضمن النطاق",
+    "reportTitleLabel": "عنوان التقرير",
+    "scopeLabel": "النطاق",
+    "includeArticleList": "تضمين قائمة المقالات الكاملة (وإلا فالملخص والتوزيعات فقط)",
+    "errorTitle": "تعذّر تحميل بيانات التقرير",
+    "errorDescription": "فشلت قراءة المقالات من Firestore.",
+    "emptyTitle": "لا توجد مقالات ضمن هذا النطاق",
+    "emptyDescription": "وسّع الفلاتر أعلاه لتشمل مزيدًا من المقالات الحقيقية.",
+    "preview": "معاينة",
+    "articles": "المقالات",
+    "breaking": "عاجل",
+    "avgImportance": "متوسط الأهمية",
+    "avgConfidence": "متوسط ثقة الذكاء الاصطناعي",
+    "formats": {
+      "csv": "CSV",
+      "md": "ماركداون",
+      "json": "JSON",
+      "pdf": "PDF",
+      "pptx": "بوربوينت",
+      "xlsx": "إكسل"
+    }
+  },
+  "admin": {
+    "title": "الإدارة",
+    "signOut": "تسجيل الخروج",
+    "health": {
+      "title": "الصحة",
+      "description": "الحالة الإجمالية الحقيقية عبر خط أنابيب الاستيعاب",
+      "connectorsHealthy": "الموصلات السليمة",
+      "connectorsDanger": "الموصلات في خطر",
+      "realArticles": "المقالات الحقيقية",
+      "runsLogged": "التشغيلات المسجلة"
+    },
+    "firestore": {
+      "title": "Firestore",
+      "description": "أعداد المستندات الحقيقية، الوضع الأصلي، مشروع boxnewsbooster"
+    },
+    "pipeline": {
+      "title": "الجدولة وقوائم الانتظار والدوال",
+      "description": "بنية حقيقية — لا خدمات وهمية",
+      "schedulerLabel": "الجدولة:",
+      "schedulerText": "يستدعي Vercel Cron المسار <code>/api/engine/run</code> كل <code>*/5 * * * *</code> (كل 5 دقائق)؛ ويقرر محدد المعدل الخاص بكل مصدر ما إذا كان الوقت قد حان فعليًا.",
+      "queuesLabel": "قوائم الانتظار:",
+      "queuesText": "لا توجد قائمة انتظار رسائل — تُشغّل كل دورة cron الاستيعاب بشكل متزامن عبر المصادر بتزامن محدود (5 استدعاءات Claude متزامنة).",
+      "functionsLabel": "الدوال:",
+      "functionsText": "لا توجد Cloud Functions منشورة — يعمل الاستيعاب كمسار API في Next.js، وليس كدالة serverless منفصلة."
+    },
+    "dataPlatform": {
+      "title": "BigQuery وVertex AI",
+      "description": "ليست جزءًا من هذه البنية",
+      "bigQueryText": "BigQuery — غير مستخدم. تُحسب التحليلات من جانب العميل من نفس عينة مقالات Firestore التي يقرأها باقي التطبيق.",
+      "vertexText": "Vertex AI — غير مستخدم. يستدعي تحسين الذكاء الاصطناعي واجهة Anthropic API (claude-sonnet-5) مباشرة، وليس مكتبة نماذج Vertex."
+    },
+    "secrets": {
+      "title": "الأسرار",
+      "description": "الوجود فقط — لا تُرسل القيم إلى العميل أبدًا",
+      "error": "تعذّر تحميل حالة الأسرار.",
+      "set": "موجود",
+      "missing": "مفقود"
+    },
+    "logs": {
+      "title": "السجلات",
+      "description": "سجل تشغيل المحرك الحقيقي، آخر 20 تشغيلًا",
+      "error": "تعذّر تحميل سجلات التشغيل.",
+      "empty": "لا توجد تشغيلات مسجلة بعد — شغّل <code>/api/engine/run</code> لملء هذا.",
+      "columns": {
+        "started": "بدأ",
+        "duration": "المدة",
+        "fetched": "تم الجلب",
+        "written": "تمت الكتابة",
+        "rejected": "مرفوض",
+        "claude": "استدعاءات Claude",
+        "ok": "ناجح"
+      }
+    },
+    "monitoring": {
+      "title": "المراقبة والاستخدام",
+      "description": "استخدام الحصة الحقيقي لكل مصدر (راجع الموصلات لمزيد من التفاصيل)",
+      "empty": "لا توجد مصادر مُعدّة بعد."
+    },
+    "billing": {
+      "title": "الفوترة",
+      "description": "لا توجد واجهة فوترة مدمجة — بدائل استخدام حقيقية + روابط للوحات التحكم الفعلية",
+      "firestoreBilled": "تُفوتر قراءات/كتابات Firestore بواسطة Google Cloud؛",
+      "firestoreLink": "عرض الاستخدام الحقيقي في وحدة تحكم Firebase",
+      "claudeBilled": "تُفوتر استخدام واجهة Claude API بواسطة Anthropic؛",
+      "claudeLink": "عرض الاستخدام الحقيقي في وحدة تحكم Anthropic"
+    },
+    "deployments": {
+      "title": "عمليات النشر",
+      "description": "ما يعمل فعليًا الآن",
+      "commit": "الكوميت",
+      "branch": "الفرع",
+      "nextVersion": "Next.js",
+      "environment": "البيئة"
+    },
+    "aiProvider": {
+      "title": "مزوّد الذكاء الاصطناعي",
+      "description": "يتحكم في كل استدعاء ذكاء اصطناعي يجريه خط أنابيب الاستيعاب — نقطة الاستدعاء الحقيقية الوحيدة للذكاء الاصطناعي في التطبيق",
+      "error": "تعذّر تحميل إعدادات الذكاء الاصطناعي.",
+      "summaryOff": "الذكاء الاصطناعي متوقف — يخزّن الاستيعاب المقالات الخام بفئة/دولة افتراضية من المصدر وبدون ملخص ذكاء اصطناعي.",
+      "summaryClaude": "الذكاء الاصطناعي مفعّل عبر Claude Sonnet 5 (واجهة Anthropic المدفوعة).",
+      "summaryOllama": "الذكاء الاصطناعي مفعّل عبر Ollama، النموذج المحلي {model}.",
+      "useAiModels": "استخدام نماذج الذكاء الاصطناعي",
+      "providerLabel": "المزوّد",
+      "providerOllama": "نموذج محلي (مجاني، عبر Ollama)",
+      "providerClaude": "Claude Sonnet 5 (مدفوع)",
+      "localModelLabel": "النموذج المحلي",
+      "claudeWarning": "يستخدم أرصدة Anthropic API المدفوعة لكل مقالة يتم استيعابها.",
+      "claudeEnvWarning": "<code>CLAUDE_ENABLED</code> غير مضبوط على <code>true</code> في بيئة هذا النشر — علامة أمان وقت النشر لا يمكن لهذه الواجهة تجاوزها. ستفشل عمليات الاستيعاب عند اختيار Claude حتى يضبطها أحد المشغّلين.",
+      "ollamaNote": "يتطلب تشغيل Ollama وإمكانية الوصول إليه أينما يعمل الاستيعاب (<code>ollama pull {model}</code> أولًا). راجع <code>docs/enterprise-upgrade-path.md</code> لملاحظات النشر.",
+      "save": "حفظ",
+      "saved": "تم الحفظ."
+    }
+  },
+  "adminGate": {
+    "notAdminTitle": "هذا الحساب ليس مسؤولًا",
+    "signInRequiredTitle": "تسجيل الدخول مطلوب",
+    "notAdminDescription": "تم تسجيل الدخول باسم {email}، وهو لا يملك صلاحية الإدارة.",
+    "signInRequiredDescription": "وحدة تحكم الإدارة مقتصرة على حسابات المسؤولين.",
+    "switchAccount": "تبديل الحساب",
+    "signIn": "تسجيل الدخول",
+    "signOut": "تسجيل الخروج"
+  },
+  "login": {
+    "title": "تسجيل دخول الإدارة",
+    "subtitle": "للمسؤولين فقط. يجب على البقية استخدام لوحة التحكم العادية.",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "signIn": "تسجيل الدخول",
+    "errors": {
+      "invalidCredential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "tooManyRequests": "محاولات كثيرة جدًا. حاول مرة أخرى بعد قليل.",
+      "generic": "تعذّر تسجيل الدخول. حاول مرة أخرى."
+    }
+  },
+  "article": {
+    "backToFeed": "العودة إلى التغذية",
+    "backToLive": "العودة إلى الاستخبارات المباشرة",
+    "errorTitle": "تعذّر تحميل هذه المقالة",
+    "errorDescription": "فشلت قراءة المقالة من Firestore.",
+    "notFoundTitle": "المقالة غير موجودة",
+    "notFoundDescription": "ربما تمت إزالة هذه المقالة أو أن الرابط غير صحيح.",
+    "keyTakeaways": "أبرز النقاط",
+    "originalSource": "المصدر الأصلي",
+    "breaking": "عاجل",
+    "signal": "الإشارة",
+    "sentiment": "المشاعر",
+    "importance": "الأهمية",
+    "trendScore": "درجة الاتجاه",
+    "aiConfidence": "ثقة الذكاء الاصطناعي",
+    "entities": {
+      "people": "الأشخاص",
+      "organizations": "المنظمات",
+      "locations": "الأماكن",
+      "topics": "المواضيع"
+    },
+    "relatedStories": "قصص ذات صلة",
+    "storyCluster": "مجموعة القصة"
+  },
+  "search": {
+    "title": "بحث الذكاء الاصطناعي",
+    "subtitle": "اطرح سؤالاً بلغة طبيعية عن تغطية اليوم.",
+    "askAi": "اسأل الذكاء الاصطناعي",
+    "emptyTitle": "اسأل بوكس إنتليجنس عن أي شيء",
+    "emptyDescription": "جرّب أحد الاستعلامات المذكورة أعلاه، أو اكتب استعلامك الخاص.",
+    "timeline": "الجدول الزمني",
+    "coverageVolume": "حجم التغطية",
+    "storyCluster": "مجموعة القصة",
+    "relatedArticles": "{count} مقالة ذات صلة",
+    "sources": "المصادر",
+    "articlesCount": "{count} مقالة",
+    "extractedEntities": "الكيانات المستخرجة",
+    "composing": "جارٍ تركيب النتيجة…"
+  },
+  "connectors": {
+    "title": "الموصلات",
+    "healthyCount": "{healthy}/{total} سليم",
+    "errorTitle": "تعذّر تحميل الموصلات",
+    "errorDescription": "فشلت قراءة مجموعة المصادر من Firestore.",
+    "status": {
+      "success": "سليم",
+      "warning": "متدهور",
+      "danger": "معطّل"
+    },
+    "rateLimit": "حد المعدل",
+    "requestsToday": "{count} طلب اليوم",
+    "errorsToday": "{count} خطأ"
+  },
+  "sources": {
+    "title": "المصادر",
+    "rowsCount": "{count} صف",
+    "importCsv": "استيراد CSV",
+    "exportCsv": "تصدير CSV",
+    "exportCompleteTitle": "اكتمل التصدير",
+    "exportCompleteDescription": "{label} ({count} صف).",
+    "filteredView": "العرض المُصفّى",
+    "selectedRows": "الصفوف المحددة",
+    "importParsedTitle": "تم تحليل الاستيراد",
+    "importParsedDescription": "{rows} صفوف عبر {columns} أعمدة. الاستيعاب الحقيقي في سجل المصادر يصل في المرحلة 4.",
+    "actionAppliedTitle": "تم تطبيق {action}",
+    "bulkActionDescription": "تأثر {count} مصدر (تجريبي — تربط المرحلة 4 هذا بالسجل الحقيقي).",
+    "selectedCount": "تم تحديد {count}",
+    "enable": "تفعيل",
+    "pause": "إيقاف مؤقت",
+    "exportSelected": "تصدير المحدد",
+    "delete": "حذف",
+    "clearSelection": "مسح التحديد",
+    "filterPlaceholder": "تصفية حسب الاسم أو الدولة…",
+    "statusOptions": {
+      "all": "كل الحالات",
+      "active": "نشط",
+      "paused": "متوقف مؤقتًا",
+      "error": "خطأ"
+    },
+    "priorityOptions": {
+      "all": "كل الأولويات",
+      "high": "عالية",
+      "medium": "متوسطة",
+      "low": "منخفضة"
+    },
+    "allCategories": "كل الفئات",
+    "columns": {
+      "name": "الاسم",
+      "country": "الدولة",
+      "language": "اللغة",
+      "priority": "الأولوية",
+      "category": "الفئة",
+      "connector": "الموصل",
+      "health": "الصحة",
+      "status": "الحالة",
+      "lastSync": "آخر مزامنة"
+    }
+  },
+  "map": {
+    "title": "خريطة العالم",
+    "coverageDensity": "كثافة التغطية",
+    "trackedArticles": "المقالات المتتبَّعة",
+    "recentCoverage": "التغطية الأخيرة",
+    "noArticlesTitle": "لا توجد مقالات تجريبية لهذه الدولة",
+    "noArticlesDescription": "تصل التغطية الحقيقية لكل دولة بمجرد ربط الاستيعاب في المرحلة 4."
+  },
+  "clusters": {
+    "title": "مجموعات القصص",
+    "timeline": "الجدول الزمني",
+    "articleCount": "{count} مقالة",
+    "trend": "الاتجاه"
+  },
+  "aiAnalysis": {
+    "title": "تحليل الذكاء الاصطناعي",
+    "whyThisMatters": "لماذا يهم هذا",
+    "emergingTrend": "اتجاه ناشئ",
+    "potentialImpact": "التأثير المحتمل",
+    "relatedEvents": "أحداث ذات صلة",
+    "historicalComparison": "مقارنة تاريخية",
+    "prediction": "التنبؤ",
+    "confidence": "الثقة",
+    "sourcesUsed": "المصادر المستخدمة",
+    "modelOutputWorkspace": "مساحة عمل مخرجات النموذج",
+    "workspace": {
+      "tabs": {
+        "classification": "التصنيف",
+        "summarization": "التلخيص",
+        "ner": "استخراج الكيانات",
+        "topics": "المواضيع",
+        "keywords": "الكلمات المفتاحية",
+        "sentiment": "المشاعر",
+        "embeddings": "المتجهات التضمينية",
+        "trend": "درجة الاتجاه",
+        "reasoning": "الاستدلال",
+        "confidence": "الثقة",
+        "raw": "JSON الخام"
+      },
+      "sourceLength": "طول المصدر:",
+      "summaryLength": "طول الملخص:",
+      "summaryChars": "{count} حرف",
+      "noneDetected": "لم يتم اكتشاف أي شيء",
+      "entitiesExtractedTotal": "تم استخراج {count} كيان إجمالًا.",
+      "polarity": "القطبية",
+      "negative": "سلبي",
+      "neutral": "محايد",
+      "positive": "إيجابي",
+      "embeddingIntro": "متجه تضميني بـ 1536 بُعدًا (تُعرض أول 8 أبعاد):",
+      "currentTrendScore": "درجة الاتجاه الحالية",
+      "reasoningText": "صُنِّفت كـ {category} استنادًا إلى المصطلحات السائدة في العنوان والنص. سُجّلت المشاعر كـ {sentiment} وفقًا لصياغة النتائج الموصوفة. تعكس الأهمية ({importance}/10) بروز الكيانات واتساع المواضيع ({topicsCount} مواضيع، {entitiesCount} كيان). درجة الاتجاه البالغة {trendScore} مُشتقة من إشارات سرعة التغطية وقت الاستيعاب.",
+      "overallConfidence": "الثقة الإجمالية",
+      "classificationConfidence": "ثقة التصنيف",
+      "nerConfidence": "ثقة استخراج الكيانات",
+      "sentimentConfidence": "ثقة المشاعر"
+    }
+  },
+  "sidebar": {
+    "brandName": "بوكس إنتليجنس",
+    "expandSidebar": "توسيع الشريط الجانبي",
+    "collapseSidebar": "طي الشريط الجانبي",
+    "collapse": "طي"
+  },
+  "statusBar": {
+    "connected": "متصل",
+    "queueDepth": "عمق قائمة الانتظار:",
+    "lastSync": "آخر مزامنة:",
+    "minutesAgo": "قبل {count} دقيقة",
+    "production": "إنتاج",
+    "development": "تطوير"
+  },
+  "aiPanel": {
+    "title": "مساعد الذكاء الاصطناعي",
+    "intro": "اسألني عن أي شيء يخص تغطية اليوم — الاتجاهات أو المجموعات أو الكيانات أو دولة أو شركة معينة.",
+    "tryAsking": "جرّب أن تسأل",
+    "collapseAria": "طي مساعد الذكاء الاصطناعي",
+    "expandAria": "توسيع مساعد الذكاء الاصطناعي",
+    "openAria": "فتح مساعد الذكاء الاصطناعي",
+    "closeAria": "إغلاق مساعد الذكاء الاصطناعي"
+  },
+  "themeToggle": {
+    "switchToLight": "التبديل إلى الوضع الفاتح",
+    "switchToDark": "التبديل إلى الوضع الداكن"
+  },
+  "discover": {
+    "title": "اكتشف",
+    "subtitle": "أخبار مرتبة بالذكاء الاصطناعي من مزودين مباشرين — اختر تغذية دولة أو ابحث بكلمة مفتاحية.",
+    "modeCountry": "تغذية الدولة",
+    "modeKeyword": "بحث بكلمة مفتاحية",
+    "countryLabel": "الدولة",
+    "keywordLabel": "الكلمة المفتاحية",
+    "keywordPlaceholder": "مثال: Tesla",
+    "searchButton": "بحث",
+    "errorTitle": "تعذّر تحميل القصص",
+    "emptyTitle": "لا توجد قصص",
+    "emptyDescription": "جرّب دولة أو كلمة مفتاحية مختلفة.",
+    "providerSummary": "استجاب {ok}/{total} من المزودين",
+    "aiDisabledNotice": "ترتيب الذكاء الاصطناعي متوقف — تُعرض القصص مرتبة حسب الأحدث",
+    "breaking": "عاجل",
+    "lowQualitySource": "مصدر منخفض الجودة",
+    "importance": "الأهمية",
+    "viewOriginal": "عرض المصدر الأصلي",
+    "rewriteButton": "إعادة الصياغة لبوكس إنتليجنس",
+    "panelLabel": "اللوحة",
+    "publishButton": "نشر",
+    "signInToPublish": "سجّل الدخول بحساب إداري لنشر هذه القصة.",
+    "signIn": "تسجيل الدخول",
+    "rewriteFailedTitle": "فشلت إعادة الصياغة",
+    "publishSuccessTitle": "تم النشر",
+    "publishSuccessDescription": "تم نشر القصة في {panel}.",
+    "publishFailedTitle": "فشل النشر",
+    "panels": {
+      "Box News": "بوكس نيوز",
+      "Box Sports": "بوكس سبورت",
+      "Box Business": "بوكس بيزنس",
+      "Box Tech": "بوكس تك",
+      "Box World": "بوكس وورلد"
+    }
   },
   "filterBar": {
     "category": "الفئة",
@@ -86,6 +592,15 @@
     "sortImportant": "الأكثر أهمية",
     "sortTrending": "الأكثر تداولاً",
     "sortDiscussed": "الأكثر نقاشًا",
-    "resultsCount": "{count} نتيجة"
+    "resultsCount": "{count} نتيجة",
+    "sheetDescription": "نقّح النتائج بمعايير إضافية.",
+    "allClusters": "كل المجموعات",
+    "allTopics": "كل المواضيع",
+    "entityPlaceholder": "مثال: Anthropic، Jensen Huang…",
+    "clearAllFiltersAria": "مسح كل الفلاتر",
+    "dateToday": "اليوم",
+    "dateLast7Days": "آخر 7 أيام",
+    "dateLast30Days": "آخر 30 يومًا",
+    "dateAllTime": "كل الأوقات"
   }
 }

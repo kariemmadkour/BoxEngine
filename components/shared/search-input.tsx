@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { cn } from "@/lib/utils";
@@ -17,20 +18,24 @@ interface SearchInputProps
  */
 function SearchInput({
   variant = "default",
-  label = "Search",
+  label,
   className,
   id,
+  placeholder,
   ...props
 }: SearchInputProps) {
+  const t = useTranslations("topbar");
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const isAi = variant === "ai";
   const Icon = isAi ? Sparkles : Search;
+  const resolvedLabel = label ?? (isAi ? t("askAiLabel") : t("globalSearchLabel"));
+  const resolvedPlaceholder = placeholder ?? (isAi ? t("askAiPlaceholder") : t("globalSearchPlaceholder"));
 
   return (
     <div className="relative w-full">
       <label htmlFor={inputId} className="sr-only">
-        {label}
+        {resolvedLabel}
       </label>
       <Icon
         className={cn(
@@ -42,7 +47,7 @@ function SearchInput({
       <input
         id={inputId}
         type="text"
-        placeholder={isAi ? "Ask Box Intelligence…" : "Search…"}
+        placeholder={resolvedPlaceholder}
         className={cn(
           "h-10 w-full rounded-control border border-border bg-surface-solid pl-9 pr-3 text-sm text-text-primary placeholder:text-text-secondary transition-shadow duration-300 outline-none",
           isAi

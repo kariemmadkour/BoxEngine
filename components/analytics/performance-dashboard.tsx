@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 
 import { ChartCard } from "@/components/analytics/chart-card";
 import { CategoryRadarChart } from "@/components/charts/category-radar-chart";
@@ -18,33 +19,35 @@ const SourceCategoryNetwork = dynamic(
 );
 
 function PerformanceDashboard({ data }: { data: AnalyticsData }) {
+  const t = useTranslations("analytics.charts");
+
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <ChartCard title="Ingestion activity" description="Real articles ingested per hour">
+      <ChartCard title={t("ingestionActivity.title")} description={t("ingestionActivity.description")}>
         <IngestionTimelineLine data={data.trendVelocity} />
       </ChartCard>
 
       <ChartCard
-        title="AI confidence & trend by category"
-        description="Average Claude confidence and trend score per category"
+        title={t("aiConfidenceTrend.title")}
+        description={t("aiConfidenceTrend.description")}
       >
         <CategoryRadarChart data={data.categoryStats} />
       </ChartCard>
 
       <ChartCard
-        title="Trend vs importance"
-        description="Each point is a real article; size = AI confidence"
+        title={t("trendVsImportance.title")}
+        description={t("trendVsImportance.description")}
       >
         <TrendBubbleChart data={data.bubble} />
       </ChartCard>
 
-      <ChartCard title="Topic mix" description="Leading topic per article, real Claude extraction">
+      <ChartCard title={t("topicMix.title")} description={t("topicMix.description")}>
         <TopicSunburst data={data.topicFrequency} />
       </ChartCard>
 
       <ChartCard
-        title="Publisher → category flow"
-        description="Which publishers feed which categories"
+        title={t("publisherCategoryFlow.title")}
+        description={t("publisherCategoryFlow.description")}
         className="lg:col-span-2"
       >
         <SourceCategoryNetwork links={data.sourceCategoryFlow} />

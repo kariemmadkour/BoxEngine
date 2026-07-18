@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, LogOut, ShieldCheck } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { AdminGate } from "@/components/admin/admin-gate";
@@ -17,6 +18,7 @@ import { useAiSettings, useUpdateAiSettings } from "@/lib/hooks/use-ai-settings"
 import { useAdminLogs } from "@/lib/hooks/use-admin-logs";
 import { useBuildInfo, useSecretsStatus } from "@/lib/hooks/use-admin-meta";
 import { useConnectorHealth } from "@/lib/hooks/use-sources";
+import { formatNumber } from "@/lib/utils/format-number";
 import { relativeTime } from "@/lib/utils/relative-time";
 
 const OLLAMA_MODEL_LABELS: Record<OllamaModelId, string> = {
@@ -28,6 +30,8 @@ const OLLAMA_MODEL_LABELS: Record<OllamaModelId, string> = {
 
 const selectClass =
   "h-9 rounded-control border border-border bg-surface-solid px-3 text-sm text-text-primary outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring";
+
+const codeTag = (chunks: React.ReactNode) => <code className="text-text-primary">{chunks}</code>;
 
 function SectionCard({
   title,
@@ -54,6 +58,8 @@ function NotUsedNote({ text }: { text: string }) {
 }
 
 function HealthSection() {
+  const t = useTranslations("admin.health");
+  const locale = useLocale();
   const { data: connectors } = useConnectorHealth();
   const { data: firestoreStats, isLoading: fsLoading } = useAdminFirestoreStats();
 
@@ -62,28 +68,28 @@ function HealthSection() {
   const danger = connectors?.filter((c) => c.status === "danger").length ?? 0;
 
   return (
-    <SectionCard title="Health" description="Aggregate real status across the ingestion pipeline">
+    <SectionCard title={t("title")} description={t("description")}>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div>
-          <p className="text-xs text-text-secondary">Connectors healthy</p>
+          <p className="text-xs text-text-secondary">{t("connectorsHealthy")}</p>
           <p className="text-lg font-semibold text-text-primary">
-            {healthy}/{total}
+            {formatNumber(healthy, locale)}/{formatNumber(total, locale)}
           </p>
         </div>
         <div>
-          <p className="text-xs text-text-secondary">Connectors in danger</p>
-          <p className="text-lg font-semibold text-text-primary">{danger}</p>
+          <p className="text-xs text-text-secondary">{t("connectorsDanger")}</p>
+          <p className="text-lg font-semibold text-text-primary">{formatNumber(danger, locale)}</p>
         </div>
         <div>
-          <p className="text-xs text-text-secondary">Real articles</p>
+          <p className="text-xs text-text-secondary">{t("realArticles")}</p>
           <p className="text-lg font-semibold text-text-primary">
-            {fsLoading ? "…" : (firestoreStats?.articles ?? 0).toLocaleString()}
+            {fsLoading ? "…" : formatNumber(firestoreStats?.articles ?? 0, locale)}
           </p>
         </div>
         <div>
-          <p className="text-xs text-text-secondary">Runs logged</p>
+          <p className="text-xs text-text-secondary">{t("runsLogged")}</p>
           <p className="text-lg font-semibold text-text-primary">
-            {fsLoading ? "…" : (firestoreStats?.runs ?? 0).toLocaleString()}
+            {fsLoading ? "…" : formatNumber(firestoreStats?.runs ?? 0, locale)}
           </p>
         </div>
       </div>
@@ -92,6 +98,8 @@ function HealthSection() {
 }
 
 function FirestoreSection() {
+  const t = useTranslations("admin.firestore");
+  const locale = useLocale();
   const { data, isLoading } = useAdminFirestoreStats();
   const rows = [
     { name: "articles", count: data?.articles },
@@ -100,7 +108,7 @@ function FirestoreSection() {
     { name: "runs", count: data?.runs },
   ];
   return (
-    <SectionCard title="Firestore" description="Real document counts, native mode, project boxnewsbooster">
+    <SectionCard title={t("title")} description={t("description")}>
       {isLoading ? (
         <Skeleton className="h-24 rounded-panel" />
       ) : (
@@ -108,7 +116,7 @@ function FirestoreSection() {
           {rows.map((r) => (
             <div key={r.name} className="rounded-control border border-border p-3">
               <p className="text-xs text-text-secondary">{r.name}</p>
-              <p className="text-lg font-semibold text-text-primary">{(r.count ?? 0).toLocaleString()}</p>
+              <p className="text-lg font-semibold text-text-primary">{formatNumber(r.count ?? 0, locale)}</p>
             </div>
           ))}
         </div>
@@ -118,24 +126,21 @@ function FirestoreSection() {
 }
 
 function PipelineSection() {
+  const t = useTranslations("admin.pipeline");
   return (
-    <SectionCard title="Scheduler, Queues & Functions" description="Real architecture — no fabricated services">
+    <SectionCard title={t("title")} description={t("description")}>
       <div className="flex flex-col gap-3 text-sm">
         <div className="flex items-start gap-2">
-          <span className="mt-0.5 font-medium text-text-primary">Scheduler:</span>
-          <span className="text-text-secondary">
-            Vercel Cron hits <code className="text-text-primary">/api/engine/run</code> on{" "}
-            <code className="text-text-primary">*/5 * * * *</code> (every 5 minutes); each source&apos;s own
-            rate limiter decides whether it&apos;s actually due.
-          </span>
+          <span className="mt-0.5 font-medium text-text-primary">{t("schedulerLabel")}</span>
+          <span className="text-text-secondary">{t.rich("schedulerText", { code: codeTag })}</span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="mt-0.5 font-medium text-text-primary">Queues:</span>
-          <NotUsedNote text="No message queue — each cron tick runs ingestion synchronously across sources with bounded concurrency (5 concurrent Claude calls)." />
+          <span className="mt-0.5 font-medium text-text-primary">{t("queuesLabel")}</span>
+          <NotUsedNote text={t("queuesText")} />
         </div>
         <div className="flex items-start gap-2">
-          <span className="mt-0.5 font-medium text-text-primary">Functions:</span>
-          <NotUsedNote text="No Cloud Functions deployed — ingestion runs as a Next.js API route, not a separate serverless function." />
+          <span className="mt-0.5 font-medium text-text-primary">{t("functionsLabel")}</span>
+          <NotUsedNote text={t("functionsText")} />
         </div>
       </div>
     </SectionCard>
@@ -143,22 +148,24 @@ function PipelineSection() {
 }
 
 function DataPlatformSection() {
+  const t = useTranslations("admin.dataPlatform");
   return (
-    <SectionCard title="BigQuery & Vertex AI" description="Not part of this architecture">
+    <SectionCard title={t("title")} description={t("description")}>
       <div className="flex flex-col gap-2 text-sm">
-        <NotUsedNote text="BigQuery — not used. Analytics are computed client-side from the same Firestore article sample the rest of the app reads." />
-        <NotUsedNote text="Vertex AI — not used. AI refinement calls the Anthropic API (claude-sonnet-5) directly, not Vertex's model garden." />
+        <NotUsedNote text={t("bigQueryText")} />
+        <NotUsedNote text={t("vertexText")} />
       </div>
     </SectionCard>
   );
 }
 
 function SecretsSection() {
+  const t = useTranslations("admin.secrets");
   const { data, isLoading, isError } = useSecretsStatus();
   return (
-    <SectionCard title="Secrets" description="Presence only — values are never sent to the client">
+    <SectionCard title={t("title")} description={t("description")}>
       {isLoading && <Skeleton className="h-32 rounded-panel" />}
-      {isError && <p className="text-sm text-danger">Couldn&apos;t load secrets status.</p>}
+      {isError && <p className="text-sm text-danger">{t("error")}</p>}
       {data && (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {Object.entries(data.status).map(([key, set]) => (
@@ -168,7 +175,7 @@ function SecretsSection() {
             >
               <span className="font-mono text-xs text-text-secondary">{key}</span>
               <span className={set ? "text-success" : "text-text-secondary"}>
-                {set ? "Set" : "Missing"}
+                {set ? t("set") : t("missing")}
               </span>
             </div>
           ))}
@@ -178,43 +185,50 @@ function SecretsSection() {
   );
 }
 
-function runLogColumns(): DataTableColumn<EngineRunLog & { id: string }>[] {
+function runLogColumns(t: ReturnType<typeof useTranslations<"admin.logs.columns">>, locale: string): DataTableColumn<EngineRunLog & { id: string }>[] {
   return [
     {
       id: "startedAt",
-      header: "Started",
-      cell: (r) => relativeTime(r.startedAt),
+      header: t("started"),
+      cell: (r) => relativeTime(r.startedAt, locale),
       sortValue: (r) => r.startedAt,
     },
-    { id: "duration", header: "Duration", cell: (r) => `${(r.durationMs / 1000).toFixed(1)}s`, sortValue: (r) => r.durationMs },
-    { id: "fetched", header: "Fetched", cell: (r) => String(r.totals.fetched), sortValue: (r) => r.totals.fetched },
-    { id: "written", header: "Written", cell: (r) => String(r.totals.articlesWritten), sortValue: (r) => r.totals.articlesWritten },
-    { id: "rejected", header: "Rejected", cell: (r) => String(r.totals.articlesRejected), sortValue: (r) => r.totals.articlesRejected },
+    {
+      id: "duration",
+      header: t("duration"),
+      cell: (r) => `${formatNumber(r.durationMs / 1000, locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}s`,
+      sortValue: (r) => r.durationMs,
+    },
+    { id: "fetched", header: t("fetched"), cell: (r) => formatNumber(r.totals.fetched, locale), sortValue: (r) => r.totals.fetched },
+    { id: "written", header: t("written"), cell: (r) => formatNumber(r.totals.articlesWritten, locale), sortValue: (r) => r.totals.articlesWritten },
+    { id: "rejected", header: t("rejected"), cell: (r) => formatNumber(r.totals.articlesRejected, locale), sortValue: (r) => r.totals.articlesRejected },
     {
       id: "claude",
-      header: "Claude calls",
-      cell: (r) => `${r.totals.claudeCallsSucceeded}/${r.totals.claudeCallsMade} ok`,
+      header: t("claude"),
+      cell: (r) =>
+        `${formatNumber(r.totals.claudeCallsSucceeded, locale)}/${formatNumber(r.totals.claudeCallsMade, locale)} ${t("ok")}`,
       sortValue: (r) => r.totals.claudeCallsMade,
     },
   ];
 }
 
 function LogsSection() {
+  const t = useTranslations("admin.logs");
+  const tColumns = useTranslations("admin.logs.columns");
+  const locale = useLocale();
   const { data, isLoading, isError } = useAdminLogs();
   const rows = (data ?? []).map((r, i) => ({ ...r, id: `${r.startedAt}-${i}` }));
 
   return (
-    <SectionCard title="Logs" description="Real engine run history, most recent 20 runs">
+    <SectionCard title={t("title")} description={t("description")}>
       {isLoading && <Skeleton className="h-64 rounded-panel" />}
-      {isError && <p className="text-sm text-danger">Couldn&apos;t load run logs.</p>}
+      {isError && <p className="text-sm text-danger">{t("error")}</p>}
       {data && data.length === 0 && (
-        <p className="text-sm text-text-secondary">
-          No runs logged yet — trigger <code className="text-text-primary">/api/engine/run</code> to populate this.
-        </p>
+        <p className="text-sm text-text-secondary">{t.rich("empty", { code: codeTag })}</p>
       )}
       {rows.length > 0 && (
         <DataTable
-          columns={runLogColumns()}
+          columns={runLogColumns(tColumns, locale)}
           rows={rows}
           getRowId={(r) => r.id}
           rowHeight={40}
@@ -226,12 +240,13 @@ function LogsSection() {
 }
 
 function MonitoringSection() {
+  const t = useTranslations("admin.monitoring");
   const { data: connectors, isLoading } = useConnectorHealth();
   return (
-    <SectionCard title="Monitoring & Usage" description="Real per-source quota usage (see Connectors for full detail)">
+    <SectionCard title={t("title")} description={t("description")}>
       {isLoading && <Skeleton className="h-40 rounded-panel" />}
       {connectors && connectors.length === 0 && (
-        <p className="text-sm text-text-secondary">No sources configured yet.</p>
+        <p className="text-sm text-text-secondary">{t("empty")}</p>
       )}
       {connectors && connectors.length > 0 && (
         <div className="flex flex-col gap-3">
@@ -250,30 +265,31 @@ function MonitoringSection() {
 }
 
 function BillingSection() {
+  const t = useTranslations("admin.billing");
   return (
-    <SectionCard title="Billing" description="No billing API integrated — real usage proxies + links to the real consoles">
+    <SectionCard title={t("title")} description={t("description")}>
       <div className="flex flex-col gap-2 text-sm text-text-secondary">
         <p>
-          Firestore reads/writes are billed by Google Cloud;{" "}
+          {t("firestoreBilled")}{" "}
           <a
             className="text-text-primary underline-offset-4 hover:underline"
             href="https://console.firebase.google.com/project/boxnewsbooster/usage"
             target="_blank"
             rel="noreferrer"
           >
-            view real usage in Firebase Console
+            {t("firestoreLink")}
           </a>
           .
         </p>
         <p>
-          Claude API usage is billed by Anthropic;{" "}
+          {t("claudeBilled")}{" "}
           <a
             className="text-text-primary underline-offset-4 hover:underline"
             href="https://console.anthropic.com/settings/billing"
             target="_blank"
             rel="noreferrer"
           >
-            view real usage in the Anthropic Console
+            {t("claudeLink")}
           </a>
           .
         </p>
@@ -283,26 +299,27 @@ function BillingSection() {
 }
 
 function DeploymentsSection() {
+  const t = useTranslations("admin.deployments");
   const { data, isLoading } = useBuildInfo();
   return (
-    <SectionCard title="Deployments" description="What's actually running right now">
+    <SectionCard title={t("title")} description={t("description")}>
       {isLoading && <Skeleton className="h-16 rounded-panel" />}
       {data && (
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <div>
-            <p className="text-xs text-text-secondary">Commit</p>
+            <p className="text-xs text-text-secondary">{t("commit")}</p>
             <p className="font-mono text-text-primary">{data.commit}</p>
           </div>
           <div>
-            <p className="text-xs text-text-secondary">Branch</p>
+            <p className="text-xs text-text-secondary">{t("branch")}</p>
             <p className="text-text-primary">{data.branch}</p>
           </div>
           <div>
-            <p className="text-xs text-text-secondary">Next.js</p>
+            <p className="text-xs text-text-secondary">{t("nextVersion")}</p>
             <p className="text-text-primary">{data.nextVersion}</p>
           </div>
           <div>
-            <p className="text-xs text-text-secondary">Environment</p>
+            <p className="text-xs text-text-secondary">{t("environment")}</p>
             <p className="text-text-primary">{data.env}</p>
           </div>
         </div>
@@ -312,6 +329,7 @@ function DeploymentsSection() {
 }
 
 function AiProviderSection() {
+  const t = useTranslations("admin.aiProvider");
   const { data, isLoading, isError } = useAiSettings();
   const update = useUpdateAiSettings();
 
@@ -339,18 +357,15 @@ function AiProviderSection() {
   const effectiveSummary = !data
     ? null
     : !data.aiEnabled
-      ? "AI is OFF — ingestion stores raw articles with source-default category/country and no AI summary."
+      ? t("summaryOff")
       : data.provider === "claude"
-        ? `AI is ON via Claude Sonnet 5 (paid Anthropic API).`
-        : `AI is ON via Ollama, local model ${OLLAMA_MODEL_LABELS[data.ollamaModel]}.`;
+        ? t("summaryClaude")
+        : t("summaryOllama", { model: OLLAMA_MODEL_LABELS[data.ollamaModel] });
 
   return (
-    <SectionCard
-      title="AI Provider"
-      description="Controls every AI call the ingestion pipeline makes — the only real AI call site in the app"
-    >
+    <SectionCard title={t("title")} description={t("description")}>
       {isLoading && <Skeleton className="h-40 rounded-panel" />}
-      {isError && <p className="text-sm text-danger">Couldn&apos;t load AI settings.</p>}
+      {isError && <p className="text-sm text-danger">{t("error")}</p>}
 
       {data && (
         <div className="flex flex-col gap-4">
@@ -365,14 +380,14 @@ function AiProviderSection() {
               onChange={(e) => setAiEnabled(e.target.checked)}
               className="size-4 accent-text-primary"
             />
-            Use AI models
+            {t("useAiModels")}
           </label>
 
           {aiEnabled && (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="ai-provider" className="text-xs text-text-secondary">
-                  Provider
+                  {t("providerLabel")}
                 </label>
                 <select
                   id="ai-provider"
@@ -380,15 +395,15 @@ function AiProviderSection() {
                   onChange={(e) => setProvider(e.target.value as AiProviderId)}
                   className={selectClass}
                 >
-                  <option value="ollama">Local model (free, via Ollama)</option>
-                  <option value="claude">Claude Sonnet 5 (paid)</option>
+                  <option value="ollama">{t("providerOllama")}</option>
+                  <option value="claude">{t("providerClaude")}</option>
                 </select>
               </div>
 
               {provider === "ollama" && (
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="ollama-model" className="text-xs text-text-secondary">
-                    Local model
+                    {t("localModelLabel")}
                   </label>
                   <select
                     id="ollama-model"
@@ -410,37 +425,32 @@ function AiProviderSection() {
           {aiEnabled && provider === "claude" && (
             <p className="flex items-start gap-1.5 text-sm text-warning">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              Uses paid Anthropic API credits for every article ingested.
+              {t("claudeWarning")}
             </p>
           )}
 
           {aiEnabled && provider === "claude" && !data.claudeEnabledEnv && (
             <p className="flex items-start gap-1.5 text-sm text-danger">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <code>CLAUDE_ENABLED</code> is not set to <code>true</code> in this
-              deployment&apos;s environment — a deploy-time safety flag this UI
-              can&apos;t override. Ingestion runs will fail with Claude selected
-              until an operator sets it.
+              {t.rich("claudeEnvWarning", { code: codeTag })}
             </p>
           )}
 
           {aiEnabled && provider === "ollama" && (
             <p className="text-xs text-text-secondary">
-              Requires Ollama running and reachable wherever ingestion executes
-              (<code>ollama pull {ollamaModel}</code> first). See{" "}
-              <code>docs/enterprise-upgrade-path.md</code> for deployment notes.
+              {t.rich("ollamaNote", { code: codeTag, model: ollamaModel })}
             </p>
           )}
 
           <div className="flex items-center gap-3">
             <Button size="sm" disabled={!dirty} loading={update.isPending} onClick={save}>
-              Save
+              {t("save")}
             </Button>
             {update.isError && (
               <span className="text-sm text-danger">{(update.error as Error).message}</span>
             )}
             {update.isSuccess && !dirty && (
-              <span className="text-sm text-success">Saved.</span>
+              <span className="text-sm text-success">{t("saved")}</span>
             )}
           </div>
         </div>
@@ -450,19 +460,20 @@ function AiProviderSection() {
 }
 
 function AdminContent() {
+  const t = useTranslations("admin");
   const { user } = useAuth();
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-5 text-text-primary" aria-hidden="true" />
-          <h1 className="text-xl font-semibold text-text-primary">Administration</h1>
+          <h1 className="text-xl font-semibold text-text-primary">{t("title")}</h1>
         </div>
         <div className="flex items-center gap-2 text-sm text-text-secondary">
           {user?.email}
           <Button variant="secondary" size="sm" onClick={() => logout()}>
             <LogOut className="size-3.5" aria-hidden="true" />
-            Sign out
+            {t("signOut")}
           </Button>
         </div>
       </div>

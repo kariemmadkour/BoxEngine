@@ -28,21 +28,10 @@ const LANGUAGES = LOCALES.map((value) => ({
   label: LANGUAGE_LABELS[value],
 }));
 
-const COUNTRIES = [
-  { value: "global", label: "Global" },
-  { value: "eg", label: "Egypt" },
-  { value: "us", label: "United States" },
-  { value: "gb", label: "United Kingdom" },
-];
-const WORKSPACES = [
-  { value: "default", label: "Default Workspace" },
-  { value: "newsroom", label: "Newsroom Team" },
-];
-
 function IngestionPulse() {
   const t = useTranslations("topbar");
   return (
-    <div className="border-border bg-surface-solid text-text-secondary hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs xl:flex">
+    <div className="border-border bg-surface-solid text-text-secondary hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs 2xl:flex">
       <span className="relative flex size-2">
         <span className="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-75" />
         <span className="bg-success relative inline-flex size-2 rounded-full" />
@@ -54,7 +43,7 @@ function IngestionPulse() {
 
 function AiModelBadge() {
   return (
-    <span className="border-border bg-surface-solid text-text-secondary hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium xl:inline-flex">
+    <span className="border-border bg-surface-solid text-text-secondary hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium 2xl:inline-flex">
       <Sparkles
         className="text-category-technology size-3.5"
         aria-hidden="true"
@@ -109,7 +98,7 @@ function ProfileMenu() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-56">
         <div className="flex flex-col gap-0.5">
-          <p className="text-text-primary text-sm font-medium">Analyst</p>
+          <p className="text-text-primary text-sm font-medium">{t("analystRole")}</p>
           <p className="text-text-secondary text-xs">
             analyst@boxintelligence.ai
           </p>
@@ -162,6 +151,17 @@ function TopNav() {
   const [query, setQuery] = useState("");
   const [aiPrompt, setAiPrompt] = useState("");
 
+  const COUNTRIES = [
+    { value: "global", label: t("countryOptions.global") },
+    { value: "eg", label: t("countryOptions.eg") },
+    { value: "us", label: t("countryOptions.us") },
+    { value: "gb", label: t("countryOptions.gb") },
+  ];
+  const WORKSPACES = [
+    { value: "default", label: t("workspaceOptions.default") },
+    { value: "newsroom", label: t("workspaceOptions.newsroom") },
+  ];
+
   function submitSearch(e: FormEvent, value: string) {
     e.preventDefault();
     if (!value.trim()) return;
@@ -173,7 +173,7 @@ function TopNav() {
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        aria-label="Open navigation"
+        aria-label={t("openNavigation")}
         className="rounded-control text-text-secondary hover:bg-surface-hover hover:text-text-primary inline-flex size-9 shrink-0 items-center justify-center lg:hidden"
       >
         <Menu className="size-4" aria-hidden="true" />
@@ -185,7 +185,7 @@ function TopNav() {
 
       <form
         onSubmit={(e) => submitSearch(e, query)}
-        className="hidden max-w-xs flex-1 md:block"
+        className="hidden min-w-40 max-w-xs flex-1 md:block"
       >
         <SearchInput
           label={t("globalSearchLabel")}
@@ -197,7 +197,7 @@ function TopNav() {
 
       <form
         onSubmit={(e) => submitSearch(e, aiPrompt)}
-        className="hidden max-w-xs flex-1 lg:block"
+        className="hidden min-w-40 max-w-xs flex-1 lg:block"
       >
         <SearchInput
           variant="ai"

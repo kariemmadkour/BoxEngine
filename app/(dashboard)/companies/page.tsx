@@ -1,13 +1,16 @@
 import { Building2 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PlaceholderPage } from "@/components/shared/placeholder-page";
 
-export default function CompaniesPage() {
+export default async function CompaniesPage() {
+  const tNav = await getTranslations("nav");
+  const tPlaceholders = await getTranslations("placeholders");
   return (
     <PlaceholderPage
-      title="Companies"
+      title={tNav("companies")}
       icon={Building2}
-      description="Coverage grouped by the organizations mentioned most."
+      description={tPlaceholders("companies")}
     />
   );
 }

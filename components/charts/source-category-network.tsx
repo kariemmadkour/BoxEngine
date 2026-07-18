@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import ReactFlow, { Background, BackgroundVariant, Controls, type Edge, type Node } from "reactflow";
 
@@ -17,6 +18,7 @@ const ROW_SPACING = 56;
 /** Bipartite graph: publishers on the left, categories on the right, edge
  * width encodes real article-count weight between them. */
 function SourceCategoryNetwork({ links }: SourceCategoryNetworkProps) {
+  const tCategories = useTranslations("categories");
   const { nodes, edges } = useMemo(() => {
     const sources = Array.from(new Set(links.map((l) => l.source))).slice(0, 12);
     const categories = Array.from(new Set(links.map((l) => l.target)));
@@ -44,7 +46,7 @@ function SourceCategoryNetwork({ links }: SourceCategoryNetworkProps) {
       return {
         id: `cat-${c}`,
         position: { x: 420, y: i * ROW_SPACING },
-        data: { label: c },
+        data: { label: tCategories(id) },
         draggable: false,
         style: {
           background: `var(--${token})`,

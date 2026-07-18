@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Sparkles, Zap } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { CategoryBadge } from "@/components/shared/category-badge";
@@ -10,6 +11,7 @@ import { getCategoryIdByLabel } from "@/config/categories";
 import { MOCK_INSIGHTS } from "@/lib/mock/insights";
 import type { Article } from "@/lib/schemas/article";
 import { countryFlagEmoji } from "@/lib/utils/country-flag";
+import { formatNumber } from "@/lib/utils/format-number";
 import { relativeTime } from "@/lib/utils/relative-time";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +32,11 @@ interface FeedItemProps {
 function FeedItem({ article, clusterSize }: FeedItemProps) {
   const [expanded, setExpanded] = useState(false);
   const insight = MOCK_INSIGHTS[article.id];
+  const t = useTranslations("feed");
+  const tSentiment = useTranslations("sentiment");
+  const tCategories = useTranslations("categories");
+  const locale = useLocale();
+  const categoryId = getCategoryIdByLabel(article.category);
 
   return (
     <div
@@ -38,21 +45,21 @@ function FeedItem({ article, clusterSize }: FeedItemProps) {
       className="border-border flex flex-col gap-2 border-b px-4 py-4 last:border-b-0"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <CategoryBadge category={getCategoryIdByLabel(article.category)} />
+        <CategoryBadge category={categoryId} />
         {article.breaking && (
           <span className="bg-danger/10 text-danger inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium">
             <Zap className="size-3" aria-hidden="true" />
-            Breaking
+            {t("breaking")}
           </span>
         )}
         {clusterSize && clusterSize > 1 && (
           <span className="border-border text-text-secondary rounded-full border px-2.5 py-1 text-xs">
-            Cluster of {clusterSize}
+            {t("clusterOf", { count: formatNumber(clusterSize, locale) })}
           </span>
         )}
         <StatusChip
           status={sentimentStatus[article.sentiment]}
-          label={article.sentiment}
+          label={tSentiment(article.sentiment)}
           className="ml-auto"
         />
       </div>
@@ -77,23 +84,23 @@ function FeedItem({ article, clusterSize }: FeedItemProps) {
           {article.sourceName}
         </span>
         <span className="uppercase">{article.language}</span>
-        <span>{relativeTime(article.publishedAt)}</span>
+        <span>{relativeTime(article.publishedAt, locale)}</span>
         <span>
-          Trend{" "}
+          {t("trend")}{" "}
           <span className="text-text-primary tabular-nums">
-            {article.trend_score}
+            {formatNumber(article.trend_score, locale)}
           </span>
         </span>
         <span>
-          Importance{" "}
+          {t("importance")}{" "}
           <span className="text-text-primary tabular-nums">
-            {article.importance}/10
+            {formatNumber(article.importance, locale)}/{formatNumber(10, locale)}
           </span>
         </span>
         <span>
-          AI confidence{" "}
+          {t("aiConfidence")}{" "}
           <span className="text-text-primary tabular-nums">
-            {Math.round(article.ai_confidence * 100)}%
+            {formatNumber(Math.round(article.ai_confidence * 100), locale)}%
           </span>
         </span>
       </div>
@@ -118,7 +125,18 @@ function FeedItem({ article, clusterSize }: FeedItemProps) {
               />
               <p>
                 {insight?.whyThisMatters ??
-                  `This story is trending in ${article.category} with a trend score of ${article.trend_score}/100 and ${article.sentiment} sentiment. AI extracted ${article.entities.people.length + article.entities.organizations.length + article.entities.locations.length} entities with ${Math.round(article.ai_confidence * 100)}% confidence.`}
+                  t("whyThisMatters", {
+                    category: tCategories(categoryId),
+                    trendScore: formatNumber(article.trend_score, locale),
+                    sentiment: tSentiment(article.sentiment),
+                    entityCount: formatNumber(
+                      article.entities.people.length +
+                        article.entities.organizations.length +
+                        article.entities.locations.length,
+                      locale,
+                    ),
+                    confidence: formatNumber(Math.round(article.ai_confidence * 100), locale),
+                  })}
               </p>
             </div>
           </motion.div>

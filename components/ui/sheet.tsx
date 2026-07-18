@@ -1,5 +1,8 @@
+"use client";
+
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -14,6 +17,7 @@ function SheetContent({
 }: React.ComponentProps<typeof DialogPrimitive.Popup> & {
   showClose?: boolean;
 }) {
+  const t = useTranslations("common");
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px] transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
@@ -31,7 +35,7 @@ function SheetContent({
         {children}
         {showClose && (
           <DialogPrimitive.Close
-            aria-label="Close panel"
+            aria-label={t("closePanel")}
             className="absolute top-4 right-4 rounded-[8px] p-1 text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
           >
             <X className="size-4" aria-hidden="true" />

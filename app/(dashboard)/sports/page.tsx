@@ -1,13 +1,16 @@
 import { Trophy } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PlaceholderPage } from "@/components/shared/placeholder-page";
 
-export default function SportsPage() {
+export default async function SportsPage() {
+  const tNav = await getTranslations("nav");
+  const tPlaceholders = await getTranslations("placeholders");
   return (
     <PlaceholderPage
-      title="Sports"
+      title={tNav("sports")}
       icon={Trophy}
-      description="Sports coverage, filtered and ranked by trend score."
+      description={tPlaceholders("sports")}
     />
   );
 }

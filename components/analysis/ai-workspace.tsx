@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+
 import {
   Tabs,
   TabsList,
@@ -10,8 +12,9 @@ import {
 import { RateLimitMeter } from "@/components/shared/rate-limit-meter";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { JsonTree } from "@/components/analysis/json-tree";
-import { CATEGORIES } from "@/config/categories";
+import { CATEGORIES, getCategoryIdByLabel } from "@/config/categories";
 import type { Article } from "@/lib/schemas/article";
+import { formatNumber } from "@/lib/utils/format-number";
 import { hashOf } from "@/lib/utils/hash";
 
 const STOPWORDS = new Set([
@@ -66,6 +69,11 @@ const sentimentScore = {
 } as const;
 
 function AiWorkspace({ article }: { article: Article }) {
+  const t = useTranslations("aiAnalysis.workspace");
+  const tEntities = useTranslations("article.entities");
+  const tCategories = useTranslations("categories");
+  const tSentiment = useTranslations("sentiment");
+  const locale = useLocale();
   const keywords = extractKeywords(article);
   const totalEntities =
     article.entities.people.length +
@@ -77,17 +85,17 @@ function AiWorkspace({ article }: { article: Article }) {
       <div className="overflow-x-auto">
         <TabsList className="relative w-max">
           <TabsIndicator />
-          <TabsTab value="classification">Classification</TabsTab>
-          <TabsTab value="summarization">Summarization</TabsTab>
-          <TabsTab value="ner">NER</TabsTab>
-          <TabsTab value="topics">Topics</TabsTab>
-          <TabsTab value="keywords">Keywords</TabsTab>
-          <TabsTab value="sentiment">Sentiment</TabsTab>
-          <TabsTab value="embeddings">Embeddings</TabsTab>
-          <TabsTab value="trend">Trend Score</TabsTab>
-          <TabsTab value="reasoning">Reasoning</TabsTab>
-          <TabsTab value="confidence">Confidence</TabsTab>
-          <TabsTab value="raw">Raw JSON</TabsTab>
+          <TabsTab value="classification">{t("tabs.classification")}</TabsTab>
+          <TabsTab value="summarization">{t("tabs.summarization")}</TabsTab>
+          <TabsTab value="ner">{t("tabs.ner")}</TabsTab>
+          <TabsTab value="topics">{t("tabs.topics")}</TabsTab>
+          <TabsTab value="keywords">{t("tabs.keywords")}</TabsTab>
+          <TabsTab value="sentiment">{t("tabs.sentiment")}</TabsTab>
+          <TabsTab value="embeddings">{t("tabs.embeddings")}</TabsTab>
+          <TabsTab value="trend">{t("tabs.trend")}</TabsTab>
+          <TabsTab value="reasoning">{t("tabs.reasoning")}</TabsTab>
+          <TabsTab value="confidence">{t("tabs.confidence")}</TabsTab>
+          <TabsTab value="raw">{t("tabs.raw")}</TabsTab>
         </TabsList>
       </div>
 
@@ -100,7 +108,7 @@ function AiWorkspace({ article }: { article: Article }) {
           return (
             <RateLimitMeter
               key={c.id}
-              label={c.label}
+              label={tCategories(c.id)}
               used={score}
               limit={100}
             />
@@ -115,15 +123,15 @@ function AiWorkspace({ article }: { article: Article }) {
         <p className="text-text-secondary">{article.summary}</p>
         <div className="text-text-secondary flex gap-6 text-xs">
           <span>
-            Source length:{" "}
+            {t("sourceLength")}{" "}
             <span className="text-text-primary">
-              {article.rawBody.length || "n/a"}
+              {article.rawBody.length ? formatNumber(article.rawBody.length, locale) : "n/a"}
             </span>
           </span>
           <span>
-            Summary length:{" "}
+            {t("summaryLength")}{" "}
             <span className="text-text-primary">
-              {article.summary.length} chars
+              {t("summaryChars", { count: formatNumber(article.summary.length, locale) })}
             </span>
           </span>
         </div>
@@ -132,11 +140,11 @@ function AiWorkspace({ article }: { article: Article }) {
       <TabsPanel value="ner" className="flex flex-col gap-4 pt-4">
         {(["people", "organizations", "locations"] as const).map((key) => (
           <div key={key} className="flex flex-col gap-2">
-            <p className="text-text-secondary text-xs font-medium capitalize">
-              {key}
+            <p className="text-text-secondary text-xs font-medium">
+              {tEntities(key)}
             </p>
             {article.entities[key].length === 0 ? (
-              <p className="text-text-secondary text-sm">None detected</p>
+              <p className="text-text-secondary text-sm">{t("noneDetected")}</p>
             ) : (
               article.entities[key].map((e) => (
                 <RateLimitMeter
@@ -150,7 +158,7 @@ function AiWorkspace({ article }: { article: Article }) {
           </div>
         ))}
         <p className="text-text-secondary text-xs">
-          {totalEntities} entities extracted total.
+          {t("entitiesExtractedTotal", { count: formatNumber(totalEntities, locale) })}
         </p>
       </TabsPanel>
 
@@ -178,9 +186,9 @@ function AiWorkspace({ article }: { article: Article }) {
 
       <TabsPanel value="sentiment" className="flex flex-col gap-4 pt-4">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-text-secondary">Polarity</span>
+          <span className="text-text-secondary">{t("polarity")}</span>
           <span className="text-text-primary tabular-nums">
-            {sentimentScore[article.sentiment].toFixed(2)}
+            {formatNumber(sentimentScore[article.sentiment], locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
         <div className="bg-surface-hover relative h-2 w-full rounded-full">
@@ -192,26 +200,26 @@ function AiWorkspace({ article }: { article: Article }) {
           />
         </div>
         <div className="text-text-secondary flex justify-between text-xs">
-          <span>Negative</span>
-          <span>Neutral</span>
-          <span>Positive</span>
+          <span>{t("negative")}</span>
+          <span>{t("neutral")}</span>
+          <span>{t("positive")}</span>
         </div>
       </TabsPanel>
 
       <TabsPanel value="embeddings" className="flex flex-col gap-3 pt-4">
         <p className="text-text-secondary text-sm">
-          1536-dimension embedding vector (first 8 dimensions shown):
+          {t("embeddingIntro")}
         </p>
         <div className="grid grid-cols-4 gap-2 font-mono text-xs">
           {Array.from({ length: 8 }).map((_, i) => {
             const seed = hashOf(article.id + i);
-            const val = ((seed % 2000) / 1000 - 1).toFixed(4);
+            const val = (seed % 2000) / 1000 - 1;
             return (
               <div
                 key={i}
                 className="rounded-control border-border bg-surface-hover text-text-primary border px-2 py-1.5"
               >
-                {val}
+                {formatNumber(val, locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
               </div>
             );
           })}
@@ -220,13 +228,13 @@ function AiWorkspace({ article }: { article: Article }) {
 
       <TabsPanel value="trend" className="flex flex-col gap-4 pt-4">
         <RateLimitMeter
-          label="Current trend score"
+          label={t("currentTrendScore")}
           used={article.trend_score}
           limit={100}
         />
         <TrendChart
           points={Array.from({ length: 6 }).map((_, i) => ({
-            label: `T-${5 - i}h`,
+            label: `T-${formatNumber(5 - i, locale)}h`,
             value: Math.max(
               0,
               article.trend_score - (5 - i) * (hashOf(article.id) % 7),
@@ -237,26 +245,25 @@ function AiWorkspace({ article }: { article: Article }) {
 
       <TabsPanel value="reasoning" className="text-text-secondary pt-4 text-sm">
         <p>
-          Classified as{" "}
-          <span className="text-text-primary">{article.category}</span> based on
-          dominant terminology in the title and body. Sentiment scored{" "}
-          <span className="text-text-primary">{article.sentiment}</span> given
-          the framing of outcomes described. Importance ({article.importance}
-          /10) reflects entity prominence and topical breadth (
-          {article.topics.length} topics, {totalEntities} entities). Trend score
-          of {article.trend_score} derived from coverage velocity signals at
-          ingestion time.
+          {t("reasoningText", {
+            category: tCategories(getCategoryIdByLabel(article.category)),
+            sentiment: tSentiment(article.sentiment),
+            importance: formatNumber(article.importance, locale),
+            topicsCount: formatNumber(article.topics.length, locale),
+            entitiesCount: formatNumber(totalEntities, locale),
+            trendScore: formatNumber(article.trend_score, locale),
+          })}
         </p>
       </TabsPanel>
 
       <TabsPanel value="confidence" className="flex flex-col gap-3 pt-4">
         <RateLimitMeter
-          label="Overall confidence"
+          label={t("overallConfidence")}
           used={Math.round(article.ai_confidence * 100)}
           limit={100}
         />
         <RateLimitMeter
-          label="Classification confidence"
+          label={t("classificationConfidence")}
           used={Math.min(
             100,
             Math.round(article.ai_confidence * 100) +
@@ -265,7 +272,7 @@ function AiWorkspace({ article }: { article: Article }) {
           limit={100}
         />
         <RateLimitMeter
-          label="NER confidence"
+          label={t("nerConfidence")}
           used={Math.min(
             100,
             Math.round(article.ai_confidence * 100) -
@@ -274,7 +281,7 @@ function AiWorkspace({ article }: { article: Article }) {
           limit={100}
         />
         <RateLimitMeter
-          label="Sentiment confidence"
+          label={t("sentimentConfidence")}
           used={Math.min(
             100,
             Math.round(article.ai_confidence * 100) +

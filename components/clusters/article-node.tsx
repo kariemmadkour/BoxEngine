@@ -1,9 +1,11 @@
 "use client";
 
 import { Handle, Position } from "reactflow";
+import { useLocale } from "next-intl";
 
 import { getCategory, getCategoryIdByLabel } from "@/config/categories";
 import type { ClusterNode as ClusterArticle } from "@/lib/mock/clusters";
+import { formatNumber } from "@/lib/utils/format-number";
 
 export interface ArticleNodeData {
   article: ClusterArticle;
@@ -11,6 +13,7 @@ export interface ArticleNodeData {
 
 function ArticleNode({ data }: { data: ArticleNodeData }) {
   const { article } = data;
+  const locale = useLocale();
   const categoryDef = getCategory(getCategoryIdByLabel(article.category));
 
   return (
@@ -26,7 +29,7 @@ function ArticleNode({ data }: { data: ArticleNodeData }) {
       </p>
       <div className="text-text-secondary mt-1.5 flex items-center justify-between text-[0.65rem]">
         <span>{article.sourceName}</span>
-        <span className="tabular-nums">{article.trendScore}</span>
+        <span className="tabular-nums">{formatNumber(article.trendScore, locale)}</span>
       </div>
       <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
     </div>

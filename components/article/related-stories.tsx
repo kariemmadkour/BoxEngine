@@ -1,3 +1,6 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { CategoryBadge } from "@/components/shared/category-badge";
@@ -7,11 +10,13 @@ import type { Article } from "@/lib/schemas/article";
 import { relativeTime } from "@/lib/utils/relative-time";
 
 function RelatedStories({ articles }: { articles: Article[] }) {
+  const t = useTranslations("article");
+  const locale = useLocale();
   if (articles.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-text-primary text-sm font-semibold">Related stories</p>
+      <p className="text-text-primary text-sm font-semibold">{t("relatedStories")}</p>
       <div className="flex flex-col gap-3">
         {articles.map((a) => (
           <Link key={a.id} href={`/article/${a.id}`}>
@@ -25,7 +30,7 @@ function RelatedStories({ articles }: { articles: Article[] }) {
                 {a.title}
               </p>
               <p className="text-text-secondary text-xs">
-                {a.sourceName} · {relativeTime(a.publishedAt)}
+                {a.sourceName} · {relativeTime(a.publishedAt, locale)}
               </p>
             </GlassCard>
           </Link>

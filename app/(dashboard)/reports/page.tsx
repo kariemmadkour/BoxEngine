@@ -1,6 +1,7 @@
 "use client";
 
 import { FileCode, FileJson, FileSpreadsheet, FileText, Presentation } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { FilterBar } from "@/components/filters/filter-bar";
@@ -9,11 +10,13 @@ import { ErrorState } from "@/components/shared/error-state";
 import { GlassCard } from "@/components/shared/glass-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCategoryIdByLabel } from "@/config/categories";
 import { DEFAULT_FILTER_STATE, type FilterState } from "@/lib/filters/types";
 import { useReportData } from "@/lib/hooks/use-report-data";
 import { exportCsv } from "@/lib/reports/export-csv";
 import { exportJson } from "@/lib/reports/export-json";
 import { exportMarkdown } from "@/lib/reports/export-markdown";
+import { formatNumber } from "@/lib/utils/format-number";
 
 // jsPDF, pptxgenjs and exceljs are each 100s of KB and only ever needed once
 // a user clicks that specific export button -- loading them eagerly added
@@ -33,8 +36,11 @@ function slugTitle(title: string): string {
 }
 
 export default function ReportsPage() {
+  const t = useTranslations("reports");
+  const tCategories = useTranslations("categories");
+  const locale = useLocale();
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTER_STATE);
-  const [title, setTitle] = useState("Box Intelligence Report");
+  const [title, setTitle] = useState(() => t("defaultTitle"));
   const [includeArticleList, setIncludeArticleList] = useState(true);
   const [exporting, setExporting] = useState<string | null>(null);
 
@@ -55,10 +61,10 @@ export default function ReportsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-2">
         <FileText className="size-5 text-text-primary" aria-hidden="true" />
-        <h1 className="text-xl font-semibold text-text-primary">Reports</h1>
+        <h1 className="text-xl font-semibold text-text-primary">{t("title")}</h1>
         {summary && (
           <span className="text-sm text-text-secondary">
-            {summary.totalArticles.toLocaleString()} articles in scope
+            {t("articlesInScope", { count: formatNumber(summary.totalArticles, locale) })}
           </span>
         )}
       </div>
@@ -66,7 +72,7 @@ export default function ReportsPage() {
       <GlassCard className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="report-title" className="text-sm font-medium text-text-primary">
-            Report title
+            {t("reportTitleLabel")}
           </label>
           <input
             id="report-title"
@@ -77,7 +83,7 @@ export default function ReportsPage() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <p className="text-sm font-medium text-text-primary">Scope</p>
+          <p className="text-sm font-medium text-text-primary">{t("scopeLabel")}</p>
           <FilterBar value={filters} onChange={setFilters} />
         </div>
 
@@ -88,14 +94,14 @@ export default function ReportsPage() {
             onChange={(e) => setIncludeArticleList(e.target.checked)}
             className="size-4 accent-text-primary"
           />
-          Include full article list (otherwise summary + breakdowns only)
+          {t("includeArticleList")}
         </label>
       </GlassCard>
 
       {isError && (
         <ErrorState
-          title="Couldn't load report data"
-          description="Failed to read articles from Firestore."
+          title={t("errorTitle")}
+          description={t("errorDescription")}
         />
       )}
 
@@ -104,8 +110,8 @@ export default function ReportsPage() {
       {summary && summary.totalArticles === 0 && (
         <GlassCard>
           <EmptyState
-            title="No articles match this scope"
-            description="Widen the filters above to include more real articles."
+            title={t("emptyTitle")}
+            description={t("emptyDescription")}
           />
         </GlassCard>
       )}
@@ -113,29 +119,32 @@ export default function ReportsPage() {
       {summary && summary.totalArticles > 0 && (
         <>
           <GlassCard className="flex flex-col gap-4">
-            <p className="text-sm font-semibold text-text-primary">Preview</p>
+            <p className="text-sm font-semibold text-text-primary">{t("preview")}</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <p className="text-xs text-text-secondary">Articles</p>
-                <p className="text-lg font-semibold text-text-primary">{summary.totalArticles}</p>
+                <p className="text-xs text-text-secondary">{t("articles")}</p>
+                <p className="text-lg font-semibold text-text-primary">{formatNumber(summary.totalArticles, locale)}</p>
               </div>
               <div>
-                <p className="text-xs text-text-secondary">Breaking</p>
-                <p className="text-lg font-semibold text-text-primary">{summary.breakingCount}</p>
+                <p className="text-xs text-text-secondary">{t("breaking")}</p>
+                <p className="text-lg font-semibold text-text-primary">{formatNumber(summary.breakingCount, locale)}</p>
               </div>
               <div>
-                <p className="text-xs text-text-secondary">Avg importance</p>
-                <p className="text-lg font-semibold text-text-primary">{summary.avgImportance}/10</p>
+                <p className="text-xs text-text-secondary">{t("avgImportance")}</p>
+                <p className="text-lg font-semibold text-text-primary">
+                  {formatNumber(summary.avgImportance, locale)}/{formatNumber(10, locale)}
+                </p>
               </div>
               <div>
-                <p className="text-xs text-text-secondary">Avg AI confidence</p>
-                <p className="text-lg font-semibold text-text-primary">{summary.avgConfidence}%</p>
+                <p className="text-xs text-text-secondary">{t("avgConfidence")}</p>
+                <p className="text-lg font-semibold text-text-primary">{formatNumber(summary.avgConfidence, locale)}%</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary">
               {summary.categoryBreakdown.slice(0, 6).map((c) => (
                 <span key={c.category}>
-                  {c.category}: <span className="text-text-primary">{c.count}</span>
+                  {tCategories(getCategoryIdByLabel(c.category))}:{" "}
+                  <span className="text-text-primary">{formatNumber(c.count, locale)}</span>
                 </span>
               ))}
             </div>
@@ -148,7 +157,7 @@ export default function ReportsPage() {
               onClick={() => run("csv", () => exportCsv(fileTitle, articles))}
             >
               <FileSpreadsheet className="size-4" aria-hidden="true" />
-              CSV
+              {t("formats.csv")}
             </Button>
             <Button
               variant="secondary"
@@ -156,7 +165,7 @@ export default function ReportsPage() {
               onClick={() => run("md", () => exportMarkdown(fileTitle, summary, exportArticles))}
             >
               <FileCode className="size-4" aria-hidden="true" />
-              Markdown
+              {t("formats.md")}
             </Button>
             <Button
               variant="secondary"
@@ -164,7 +173,7 @@ export default function ReportsPage() {
               onClick={() => run("json", () => exportJson(fileTitle, summary, exportArticles))}
             >
               <FileJson className="size-4" aria-hidden="true" />
-              JSON
+              {t("formats.json")}
             </Button>
             <Button
               variant="secondary"
@@ -172,7 +181,7 @@ export default function ReportsPage() {
               onClick={() => run("pdf", async () => (await loadExportPdf())(fileTitle, summary, exportArticles))}
             >
               <FileText className="size-4" aria-hidden="true" />
-              PDF
+              {t("formats.pdf")}
             </Button>
             <Button
               variant="secondary"
@@ -180,7 +189,7 @@ export default function ReportsPage() {
               onClick={() => run("pptx", async () => (await loadExportPptx())(fileTitle, summary, exportArticles))}
             >
               <Presentation className="size-4" aria-hidden="true" />
-              PowerPoint
+              {t("formats.pptx")}
             </Button>
             <Button
               variant="secondary"
@@ -188,7 +197,7 @@ export default function ReportsPage() {
               onClick={() => run("xlsx", async () => (await loadExportXlsx())(fileTitle, summary, exportArticles))}
             >
               <FileSpreadsheet className="size-4" aria-hidden="true" />
-              Excel
+              {t("formats.xlsx")}
             </Button>
           </GlassCard>
         </>

@@ -2,6 +2,7 @@
 
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Check, ChevronsUpDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -25,10 +26,11 @@ function Select({
   value,
   defaultValue,
   onValueChange,
-  placeholder = "Select…",
+  placeholder,
   disabled,
   className,
 }: SelectProps) {
+  const t = useTranslations("common");
   return (
     <SelectPrimitive.Root
       items={options}
@@ -45,7 +47,7 @@ function Select({
           className,
         )}
       >
-        <SelectPrimitive.Value placeholder={placeholder} />
+        <SelectPrimitive.Value placeholder={placeholder ?? t("selectPlaceholder")} />
         <SelectPrimitive.Icon>
           <ChevronsUpDown
             className="size-4 text-text-secondary"

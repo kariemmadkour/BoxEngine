@@ -1,9 +1,11 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { CATEGORIES } from "@/config/categories";
+import { CATEGORIES, getCategoryIdByLabel } from "@/config/categories";
 import type { HeatmapCell } from "@/lib/hooks/use-analytics";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface CategoryCountryHeatmapProps {
   cells: HeatmapCell[];
@@ -15,6 +17,10 @@ const LABEL_COL_WIDTH = 96;
 const ROW_LABEL_HEIGHT = 20;
 
 function CategoryCountryHeatmap({ cells, countries }: CategoryCountryHeatmapProps) {
+  const t = useTranslations("analytics.charts");
+  const tCategories = useTranslations("categories");
+  const tSearch = useTranslations("search");
+  const locale = useLocale();
   const [hovered, setHovered] = useState<HeatmapCell | null>(null);
   const max = Math.max(1, ...cells.map((c) => c.count));
   const categories = CATEGORIES.filter((c) =>
@@ -28,7 +34,7 @@ function CategoryCountryHeatmap({ cells, countries }: CategoryCountryHeatmapProp
 
   return (
     <div className="w-full overflow-x-auto">
-      <svg width={width} height={height} role="img" aria-label="Category by country activity heatmap">
+      <svg width={width} height={height} role="img" aria-label={t("categoryCountryActivity.title")}>
         {countries.map((country, i) => (
           <text
             key={country}
@@ -49,7 +55,7 @@ function CategoryCountryHeatmap({ cells, countries }: CategoryCountryHeatmapProp
               fontSize={11}
               fill="var(--text-secondary)"
             >
-              {cat.label}
+              {tCategories(cat.id)}
             </text>
             {countries.map((country, col) => {
               const cell = cells.find((c) => c.category === cat.label && c.country === country);
@@ -69,7 +75,7 @@ function CategoryCountryHeatmap({ cells, countries }: CategoryCountryHeatmapProp
                   onMouseLeave={() => setHovered(null)}
                 >
                   <title>
-                    {cat.label} · {country}: {count}
+                    {tCategories(cat.id)} · {country}: {formatNumber(count, locale)}
                   </title>
                 </rect>
               );
@@ -78,7 +84,9 @@ function CategoryCountryHeatmap({ cells, countries }: CategoryCountryHeatmapProp
         ))}
       </svg>
       <p className="mt-2 h-4 text-xs text-text-secondary" aria-live="polite">
-        {hovered ? `${hovered.category} · ${hovered.country}: ${hovered.count} articles` : ""}
+        {hovered
+          ? `${tCategories(getCategoryIdByLabel(hovered.category))} · ${hovered.country}: ${tSearch("articlesCount", { count: formatNumber(hovered.count, locale) })}`
+          : ""}
       </p>
     </div>
   );

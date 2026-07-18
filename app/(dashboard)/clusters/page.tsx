@@ -1,6 +1,7 @@
 "use client";
 
 import { Network, Sparkles } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 
@@ -10,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
 import { DEFAULT_FILTER_STATE, type FilterState } from "@/lib/filters/types";
 import { CLUSTER_GROUPS, CLUSTER_NODES } from "@/lib/mock/clusters";
+import { toNumeralLocale } from "@/lib/utils/format-number";
 
 // ReactFlow is a large client-only graph-rendering lib -- defer its JS
 // until this route mounts instead of bundling it eagerly.
@@ -19,6 +21,8 @@ const ClusterGraph = dynamic(
 );
 
 export default function StoryClustersPage() {
+  const t = useTranslations("clusters");
+  const locale = useLocale();
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTER_STATE);
   const [selectedClusterId, setSelectedClusterId] = useState<string | null>(
     null,
@@ -38,7 +42,7 @@ export default function StoryClustersPage() {
       <div className="flex items-center gap-2">
         <Network className="text-text-primary size-5" aria-hidden="true" />
         <h1 className="text-text-primary text-xl font-semibold">
-          Story Clusters
+          {t("title")}
         </h1>
       </div>
 
@@ -46,14 +50,14 @@ export default function StoryClustersPage() {
 
       <GlassCard padding="sm" className="flex flex-col gap-1">
         <Slider
-          label="Timeline"
+          label={t("timeline")}
           value={[cutoff]}
           onValueChange={(v) => setCutoff(v[0])}
           min={minTime}
           max={maxTime}
           step={60_000}
           formatValue={(v) =>
-            new Date(v).toLocaleString(undefined, {
+            new Date(v).toLocaleString(toNumeralLocale(locale), {
               month: "short",
               day: "numeric",
               hour: "2-digit",

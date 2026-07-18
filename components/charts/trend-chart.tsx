@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import {
   Area,
   AreaChart,
@@ -11,6 +12,7 @@ import {
 } from "recharts";
 
 import type { ChartPoint } from "@/lib/mock/search";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface TrendChartProps {
   points: ChartPoint[];
@@ -18,6 +20,7 @@ interface TrendChartProps {
 
 /** Styled entirely from the existing --text-secondary/--border/--category-technology tokens — no new colors. */
 function TrendChart({ points }: TrendChartProps) {
+  const locale = useLocale();
   return (
     <div className="h-48 w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -57,6 +60,7 @@ function TrendChart({ points }: TrendChartProps) {
             width={40}
             domain={["dataMin - 2", "dataMax + 2"]}
             allowDecimals={false}
+            tickFormatter={(v: number) => formatNumber(v, locale)}
           />
           <Tooltip
             contentStyle={{
@@ -66,6 +70,7 @@ function TrendChart({ points }: TrendChartProps) {
               color: "var(--text-primary)",
               fontSize: 12,
             }}
+            formatter={(value) => formatNumber(Number(value), locale)}
           />
           <Area
             type="monotone"

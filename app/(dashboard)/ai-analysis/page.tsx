@@ -9,6 +9,7 @@ import {
   Target,
   TrendingUp,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { AiWorkspace } from "@/components/analysis/ai-workspace";
@@ -25,6 +26,7 @@ const ARTICLE_OPTIONS = MOCK_ARTICLES.map((a) => ({
 }));
 
 export default function AiAnalysisPage() {
+  const t = useTranslations("aiAnalysis");
   const [selected, setSelected] = useState(MOCK_ARTICLES[8].id);
   const insight = MOCK_INSIGHTS[selected] ?? DEFAULT_INSIGHT;
   const article = getMockArticleById(selected);
@@ -36,7 +38,7 @@ export default function AiAnalysisPage() {
           className="text-category-technology size-5"
           aria-hidden="true"
         />
-        <h1 className="text-text-primary text-xl font-semibold">AI Analysis</h1>
+        <h1 className="text-text-primary text-xl font-semibold">{t("title")}</h1>
       </div>
 
       <Select
@@ -47,19 +49,19 @@ export default function AiAnalysisPage() {
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <InsightCard icon={Lightbulb} title="Why this matters">
+        <InsightCard icon={Lightbulb} title={t("whyThisMatters")}>
           {insight.whyThisMatters}
         </InsightCard>
 
-        <InsightCard icon={TrendingUp} title="Emerging trend">
+        <InsightCard icon={TrendingUp} title={t("emergingTrend")}>
           {insight.emergingTrend}
         </InsightCard>
 
-        <InsightCard icon={Target} title="Potential impact">
+        <InsightCard icon={Target} title={t("potentialImpact")}>
           {insight.potentialImpact}
         </InsightCard>
 
-        <InsightCard icon={ListTree} title="Related events">
+        <InsightCard icon={ListTree} title={t("relatedEvents")}>
           <ul className="flex flex-col gap-2">
             {insight.relatedEvents.map((e) => (
               <li
@@ -75,7 +77,7 @@ export default function AiAnalysisPage() {
           </ul>
         </InsightCard>
 
-        <InsightCard icon={Clock} title="Historical comparison">
+        <InsightCard icon={Clock} title={t("historicalComparison")}>
           {insight.historicalComparison}
         </InsightCard>
 
@@ -86,20 +88,20 @@ export default function AiAnalysisPage() {
               aria-hidden="true"
             />
             <p className="text-text-primary text-sm font-semibold">
-              Prediction
+              {t("prediction")}
             </p>
           </div>
           <p className="text-text-secondary text-sm">
             {insight.prediction.statement}
           </p>
           <RateLimitMeter
-            label="Confidence"
+            label={t("confidence")}
             used={Math.round(insight.prediction.confidence * 100)}
             limit={100}
           />
         </GlassCard>
 
-        <InsightCard icon={Link2} title="Sources used">
+        <InsightCard icon={Link2} title={t("sourcesUsed")}>
           <ul className="flex flex-col gap-1.5">
             {insight.sourcesUsed.map((s) => (
               <li key={s.name}>
@@ -118,7 +120,7 @@ export default function AiAnalysisPage() {
       {article && (
         <GlassCard>
           <p className="text-text-primary mb-4 text-sm font-semibold">
-            Model output workspace
+            {t("modelOutputWorkspace")}
           </p>
           <AiWorkspace article={article} />
         </GlassCard>

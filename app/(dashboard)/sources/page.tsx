@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, Rss, Trash2, Upload, XCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,11 +9,12 @@ import { DataTable, type DataTableColumn } from "@/components/ui/table";
 import { Select } from "@/components/ui/select";
 import { StatusChip } from "@/components/shared/status-chip";
 import { useToast } from "@/components/ui/toast";
-import { CATEGORIES } from "@/config/categories";
+import { CATEGORIES, getCategoryIdByLabel } from "@/config/categories";
 import { getCountryByCode } from "@/lib/mock/countries";
 import { SOURCE_ROWS, type SourceRow } from "@/lib/mock/source-rows";
 import { countryFlagEmoji } from "@/lib/utils/country-flag";
 import { downloadCsv, parseCsv, toCsv } from "@/lib/utils/csv";
+import { formatNumber } from "@/lib/utils/format-number";
 import { relativeTime } from "@/lib/utils/relative-time";
 
 const statusToChip = {
@@ -21,30 +23,33 @@ const statusToChip = {
   error: "danger",
 } as const;
 
-const STATUS_OPTIONS = [
-  { value: "all", label: "All statuses" },
-  { value: "active", label: "Active" },
-  { value: "paused", label: "Paused" },
-  { value: "error", label: "Error" },
-];
-const PRIORITY_OPTIONS = [
-  { value: "all", label: "All priorities" },
-  { value: "high", label: "High" },
-  { value: "medium", label: "Medium" },
-  { value: "low", label: "Low" },
-];
-const CATEGORY_OPTIONS = [
-  { value: "all", label: "All categories" },
-  ...CATEGORIES.map((c) => ({ value: c.label, label: c.label })),
-];
-
 export default function SourcesPage() {
+  const t = useTranslations("sources");
+  const tCategories = useTranslations("categories");
+  const locale = useLocale();
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  const STATUS_OPTIONS = [
+    { value: "all", label: t("statusOptions.all") },
+    { value: "active", label: t("statusOptions.active") },
+    { value: "paused", label: t("statusOptions.paused") },
+    { value: "error", label: t("statusOptions.error") },
+  ];
+  const PRIORITY_OPTIONS = [
+    { value: "all", label: t("priorityOptions.all") },
+    { value: "high", label: t("priorityOptions.high") },
+    { value: "medium", label: t("priorityOptions.medium") },
+    { value: "low", label: t("priorityOptions.low") },
+  ];
+  const CATEGORY_OPTIONS = [
+    { value: "all", label: t("allCategories") },
+    ...CATEGORIES.map((c) => ({ value: c.label, label: tCategories(c.id) })),
+  ];
 
   const filteredRows = useMemo(() => {
     return SOURCE_ROWS.filter(
@@ -58,14 +63,14 @@ export default function SourcesPage() {
   const columns: DataTableColumn<SourceRow>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("columns.name"),
       cell: (r) => r.name,
       sortValue: (r) => r.name,
       filterValue: (r) => r.name,
     },
     {
       id: "country",
-      header: "Country",
+      header: t("columns.country"),
       cell: (r) => (
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true">{countryFlagEmoji(r.country)}</span>
@@ -77,49 +82,50 @@ export default function SourcesPage() {
     },
     {
       id: "language",
-      header: "Language",
+      header: t("columns.language"),
       cell: (r) => r.language.toUpperCase(),
       sortValue: (r) => r.language,
     },
     {
       id: "priority",
-      header: "Priority",
-      cell: (r) => <span className="capitalize">{r.priority}</span>,
+      header: t("columns.priority"),
+      cell: (r) => <span>{t(`priorityOptions.${r.priority}`)}</span>,
       sortValue: (r) => r.priority,
     },
     {
       id: "category",
-      header: "Category",
-      cell: (r) => r.category,
+      header: t("columns.category"),
+      cell: (r) => tCategories(getCategoryIdByLabel(r.category)),
       sortValue: (r) => r.category,
       filterValue: (r) => r.category,
     },
     {
       id: "connector",
-      header: "Connector",
+      header: t("columns.connector"),
       cell: (r) => r.connectorType.toUpperCase(),
       sortValue: (r) => r.connectorType,
     },
     {
       id: "health",
-      header: "Health",
-      cell: (r) => <span className="tabular-nums">{r.health}%</span>,
+      header: t("columns.health"),
+      cell: (r) => <span className="tabular-nums">{formatNumber(r.health, locale)}%</span>,
       sortValue: (r) => r.health,
     },
     {
       id: "status",
-      header: "Status",
+      header: t("columns.status"),
       cell: (r) => (
-        <StatusChip status={statusToChip[r.status]} label={r.status} />
+        <StatusChip status={statusToChip[r.status]} label={t(`statusOptions.${r.status}`)} />
       ),
       sortValue: (r) => r.status,
     },
     {
       id: "lastSync",
-      header: "Last sync",
+      header: t("columns.lastSync"),
       cell: (r) =>
         relativeTime(
           new Date(Date.now() - r.lastSyncMinutesAgo * 60_000).toISOString(),
+          locale,
         ),
       sortValue: (r) => -r.lastSyncMinutesAgo,
     },
@@ -139,8 +145,8 @@ export default function SourcesPage() {
     ]);
     downloadCsv("box-intelligence-sources.csv", csv);
     toast.add({
-      title: "Export complete",
-      description: `${label} (${rowsToExport.length} rows).`,
+      title: t("exportCompleteTitle"),
+      description: t("exportCompleteDescription", { label, count: formatNumber(rowsToExport.length, locale) }),
       type: "success",
     });
   }
@@ -156,8 +162,11 @@ export default function SourcesPage() {
     reader.onload = () => {
       const { headers, rows } = parseCsv(String(reader.result));
       toast.add({
-        title: "Import parsed",
-        description: `${rows.length} rows across ${headers.length} columns. Real ingestion into the source registry lands in Phase 4.`,
+        title: t("importParsedTitle"),
+        description: t("importParsedDescription", {
+          rows: formatNumber(rows.length, locale),
+          columns: formatNumber(headers.length, locale),
+        }),
         type: "info",
       });
     };
@@ -167,8 +176,8 @@ export default function SourcesPage() {
 
   function bulkAction(action: string) {
     toast.add({
-      title: `${action} applied`,
-      description: `${selected.size} source${selected.size === 1 ? "" : "s"} affected (mock — Phase 4 wires this to the live registry).`,
+      title: t("actionAppliedTitle", { action }),
+      description: t("bulkActionDescription", { count: formatNumber(selected.size, locale) }),
       type: "success",
     });
     setSelected(new Set());
@@ -179,9 +188,9 @@ export default function SourcesPage() {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Rss className="text-text-primary size-5" aria-hidden="true" />
-          <h1 className="text-text-primary text-xl font-semibold">Sources</h1>
+          <h1 className="text-text-primary text-xl font-semibold">{t("title")}</h1>
           <span className="text-text-secondary text-sm">
-            {filteredRows.length.toLocaleString()} rows
+            {t("rowsCount", { count: formatNumber(filteredRows.length, locale) })}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -198,15 +207,15 @@ export default function SourcesPage() {
             className="gap-1.5"
           >
             <Upload className="size-4" aria-hidden="true" />
-            Import CSV
+            {t("importCsv")}
           </Button>
           <Button
             variant="secondary"
-            onClick={() => handleExport(filteredRows, "Filtered view")}
+            onClick={() => handleExport(filteredRows, t("filteredView"))}
             className="gap-1.5"
           >
             <Download className="size-4" aria-hidden="true" />
-            Export CSV
+            {t("exportCsv")}
           </Button>
         </div>
       </div>
@@ -235,21 +244,21 @@ export default function SourcesPage() {
       {selected.size > 0 && (
         <div className="rounded-control border-border bg-surface-hover flex items-center gap-3 border px-4 py-2.5">
           <span className="text-text-primary text-sm font-medium">
-            {selected.size} selected
+            {t("selectedCount", { count: formatNumber(selected.size, locale) })}
           </span>
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => bulkAction("Enable")}
+            onClick={() => bulkAction(t("enable"))}
           >
-            Enable
+            {t("enable")}
           </Button>
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => bulkAction("Pause")}
+            onClick={() => bulkAction(t("pause"))}
           >
-            Pause
+            {t("pause")}
           </Button>
           <Button
             size="sm"
@@ -257,25 +266,25 @@ export default function SourcesPage() {
             onClick={() =>
               handleExport(
                 SOURCE_ROWS.filter((r) => selected.has(r.id)),
-                "Selected rows",
+                t("selectedRows"),
               )
             }
           >
-            Export selected
+            {t("exportSelected")}
           </Button>
           <Button
             size="sm"
             variant="destructive"
-            onClick={() => bulkAction("Delete")}
+            onClick={() => bulkAction(t("delete"))}
             className="gap-1"
           >
             <Trash2 className="size-3.5" aria-hidden="true" />
-            Delete
+            {t("delete")}
           </Button>
           <button
             type="button"
             onClick={() => setSelected(new Set())}
-            aria-label="Clear selection"
+            aria-label={t("clearSelection")}
             className="text-text-secondary hover:text-text-primary ml-auto"
           >
             <XCircle className="size-4" aria-hidden="true" />
@@ -289,7 +298,7 @@ export default function SourcesPage() {
         getRowId={(r) => r.id}
         selectedIds={selected}
         onSelectionChange={setSelected}
-        filterPlaceholder="Filter by name or country…"
+        filterPlaceholder={t("filterPlaceholder")}
         rowHeight={44}
         maxHeight={560}
       />

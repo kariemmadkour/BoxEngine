@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import {
   Area,
   AreaChart,
@@ -12,12 +13,14 @@ import {
 
 import { axisTick, gridStroke, tooltipStyle } from "@/components/charts/chart-theme";
 import type { TrendPoint } from "@/lib/hooks/use-analytics";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface TrendVelocityAreaProps {
   data: TrendPoint[];
 }
 
 function TrendVelocityArea({ data }: TrendVelocityAreaProps) {
+  const locale = useLocale();
   return (
     <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -36,8 +39,15 @@ function TrendVelocityArea({ data }: TrendVelocityAreaProps) {
             tickLine={false}
             minTickGap={24}
           />
-          <YAxis tick={axisTick} axisLine={false} tickLine={false} width={32} allowDecimals={false} />
-          <Tooltip contentStyle={tooltipStyle} />
+          <YAxis
+            tick={axisTick}
+            axisLine={false}
+            tickLine={false}
+            width={32}
+            allowDecimals={false}
+            tickFormatter={(v: number) => formatNumber(v, locale)}
+          />
+          <Tooltip contentStyle={tooltipStyle} formatter={(value) => formatNumber(Number(value), locale)} />
           <Area
             type="monotone"
             dataKey="avgTrend"

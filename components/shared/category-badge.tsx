@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { getCategory, type CategoryId } from "@/config/categories";
 import { cn } from "@/lib/utils";
 
@@ -10,9 +14,13 @@ interface CategoryBadgeProps {
  * One of the 10 category tokens, contrast-tuned per mode (see
  * globals.css). The colored dot + text both use the same token so the
  * badge stays legible against --bg and --surface-glass in both modes.
+ * The displayed label is locale-aware (messages.categories.*); the
+ * underlying CategoryId/token stays the English-keyed id used for
+ * Firestore queries and CSS variables everywhere else.
  */
 function CategoryBadge({ category, className }: CategoryBadgeProps) {
   const def = getCategory(category);
+  const t = useTranslations("categories");
 
   return (
     <span
@@ -27,7 +35,7 @@ function CategoryBadge({ category, className }: CategoryBadgeProps) {
         className="size-1.5 shrink-0 rounded-full"
         style={{ backgroundColor: `var(--${def.token})` }}
       />
-      {def.label}
+      {t(category)}
     </span>
   );
 }

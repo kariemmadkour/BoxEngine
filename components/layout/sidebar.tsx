@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ChevronsLeft, ChevronsRight, Boxes } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { NavLink } from "@/components/layout/nav-link";
 import { NAV_ITEMS } from "@/config/navigation";
@@ -12,6 +13,7 @@ const APPLE_EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Desktop-only icon rail / expanded sidebar. Mobile uses SidebarDrawer instead. */
 function Sidebar() {
+  const t = useTranslations("sidebar");
   const { collapsed, toggleCollapsed } = useSidebar();
 
   return (
@@ -32,7 +34,7 @@ function Sidebar() {
         />
         {!collapsed && (
           <span className="text-text-primary truncate text-sm font-semibold">
-            Box Intelligence
+            {t("brandName")}
           </span>
         )}
       </div>
@@ -47,7 +49,7 @@ function Sidebar() {
         <button
           type="button"
           onClick={toggleCollapsed}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
           className={cn(
             "rounded-control text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:ring-ring flex h-9 w-full items-center justify-center gap-2 transition-colors focus-visible:ring-3 focus-visible:outline-none",
           )}
@@ -57,7 +59,7 @@ function Sidebar() {
           ) : (
             <>
               <ChevronsLeft className="size-4" aria-hidden="true" />
-              <span className="text-xs font-medium">Collapse</span>
+              <span className="text-xs font-medium">{t("collapse")}</span>
             </>
           )}
         </button>

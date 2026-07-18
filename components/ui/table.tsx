@@ -1,9 +1,11 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils/format-number";
 
 export interface DataTableColumn<T> {
   id: string;
@@ -34,13 +36,15 @@ function DataTable<T>({
   columns,
   rows,
   getRowId,
-  filterPlaceholder = "Filter rows…",
+  filterPlaceholder,
   rowHeight = 44,
   maxHeight = 360,
   className,
   selectedIds,
   onSelectionChange,
 }: DataTableProps<T>) {
+  const t = useTranslations("common");
+  const locale = useLocale();
   const [filter, setFilter] = useState("");
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>(null);
@@ -119,13 +123,13 @@ function DataTable<T>({
         <input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder={filterPlaceholder}
-          aria-label="Filter table rows"
+          placeholder={filterPlaceholder ?? t("filterRowsPlaceholder")}
+          aria-label={t("filterTableAriaLabel")}
           className="rounded-control border-border bg-surface-solid text-text-primary placeholder:text-text-secondary focus-visible:ring-ring h-9 w-64 border px-3 text-sm outline-none focus-visible:ring-3"
         />
         {selected.size > 0 && (
           <span className="text-text-secondary text-xs">
-            {selected.size} selected
+            {t("selectedCount", { count: formatNumber(selected.size, locale) })}
           </span>
         )}
       </div>
@@ -138,7 +142,7 @@ function DataTable<T>({
           <span className="flex items-center justify-center py-2.5">
             <input
               type="checkbox"
-              aria-label="Select all rows"
+              aria-label={t("selectAllRowsAriaLabel")}
               checked={allVisibleSelected}
               onChange={toggleAll}
               className="accent-text-primary size-3.5"
@@ -199,7 +203,7 @@ function DataTable<T>({
                   <span className="flex items-center justify-center">
                     <input
                       type="checkbox"
-                      aria-label={`Select row ${id}`}
+                      aria-label={t("selectRowAriaLabel", { id: /^\d+$/.test(id) ? formatNumber(Number(id), locale) : id })}
                       checked={selected.has(id)}
                       onChange={() => toggleRow(id)}
                       className="accent-text-primary size-3.5"

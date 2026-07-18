@@ -1,21 +1,23 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { useLocale } from "next-intl";
 
 import { GlassCard } from "@/components/shared/glass-card";
 import { useAnimatedCounter } from "@/lib/hooks/use-animated-counter";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface MetricCardProps {
   label: string;
   value: number;
-  format?: (value: number) => string;
+  format?: (value: number, locale: string) => string;
   delta?: number;
   className?: string;
 }
 
-function defaultFormat(value: number) {
-  return Math.round(value).toLocaleString();
+function defaultFormat(value: number, locale: string) {
+  return formatNumber(Math.round(value), locale);
 }
 
 function MetricCard({
@@ -25,6 +27,7 @@ function MetricCard({
   delta,
   className,
 }: MetricCardProps) {
+  const locale = useLocale();
   const animated = useAnimatedCounter(value);
   const isPositive = (delta ?? 0) >= 0;
 
@@ -32,7 +35,7 @@ function MetricCard({
     <GlassCard interactive className={cn("flex flex-col gap-2", className)}>
       <span className="text-sm text-text-secondary">{label}</span>
       <span className="font-sans text-3xl font-semibold tracking-tight text-text-primary tabular-nums">
-        {format(animated)}
+        {format(animated, locale)}
       </span>
       {delta !== undefined && (
         <span
@@ -46,7 +49,7 @@ function MetricCard({
           ) : (
             <ArrowDownRight className="size-3.5" aria-hidden="true" />
           )}
-          {Math.abs(delta).toFixed(1)}%
+          {formatNumber(Math.abs(delta), locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%
         </span>
       )}
     </GlassCard>

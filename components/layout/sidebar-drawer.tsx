@@ -1,6 +1,7 @@
 "use client";
 
 import { Boxes } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { NavLink } from "@/components/layout/nav-link";
 import {
@@ -14,6 +15,7 @@ import { useSidebar } from "@/lib/hooks/use-sidebar";
 
 /** Tablet/mobile nav — the same NAV_ITEMS rendered inside the existing Sheet primitive. */
 function SidebarDrawer() {
+  const t = useTranslations("sidebar");
   const { mobileOpen, setMobileOpen } = useSidebar();
 
   return (
@@ -22,7 +24,7 @@ function SidebarDrawer() {
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <Boxes className="size-5" aria-hidden="true" />
-            Box Intelligence
+            {t("brandName")}
           </SheetTitle>
         </SheetHeader>
         <nav className="flex flex-col gap-1">

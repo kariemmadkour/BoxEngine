@@ -1,4 +1,7 @@
+"use client";
+
 import { AlertOctagon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -10,12 +13,9 @@ interface ErrorStateProps {
   className?: string;
 }
 
-function ErrorState({
-  title = "Something went wrong",
-  description,
-  action,
-  className,
-}: ErrorStateProps) {
+function ErrorState({ title, description, action, className }: ErrorStateProps) {
+  const t = useTranslations("common");
+
   return (
     <div
       role="alert"
@@ -28,7 +28,7 @@ function ErrorState({
         <AlertOctagon className="size-5" aria-hidden="true" />
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-text-primary">{title}</p>
+        <p className="text-sm font-medium text-text-primary">{title ?? t("somethingWentWrong")}</p>
         {description && (
           <p className="max-w-xs text-sm text-text-secondary">
             {description}

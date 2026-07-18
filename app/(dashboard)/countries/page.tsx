@@ -1,13 +1,16 @@
 import { Flag } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PlaceholderPage } from "@/components/shared/placeholder-page";
 
-export default function CountriesPage() {
+export default async function CountriesPage() {
+  const tNav = await getTranslations("nav");
+  const tPlaceholders = await getTranslations("placeholders");
   return (
     <PlaceholderPage
-      title="Countries"
+      title={tNav("countries")}
       icon={Flag}
-      description="Coverage grouped by country, sourced from every connected region."
+      description={tPlaceholders("countries")}
     />
   );
 }

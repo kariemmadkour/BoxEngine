@@ -1,6 +1,7 @@
 "use client";
 
 import { ShieldAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -17,6 +18,7 @@ import { logout, useAuth } from "@/lib/hooks/use-auth";
  * from Firestore via the same public-read rules the rest of the app uses, so
  * this gate's job is UI access control, not data protection. */
 function AdminGate({ children }: { children: ReactNode }) {
+  const t = useTranslations("adminGate");
   const { user, isAdmin, isLoading } = useAuth();
   const pathname = usePathname();
 
@@ -34,11 +36,9 @@ function AdminGate({ children }: { children: ReactNode }) {
       <GlassCard>
         <EmptyState
           icon={<ShieldAlert className="size-5" aria-hidden="true" />}
-          title={user ? "This account isn't an admin" : "Sign in required"}
+          title={user ? t("notAdminTitle") : t("signInRequiredTitle")}
           description={
-            user
-              ? `Signed in as ${user.email}, which doesn't have admin access.`
-              : "The Administration console is restricted to admin accounts."
+            user ? t("notAdminDescription", { email: user.email ?? "" }) : t("signInRequiredDescription")
           }
           action={
             <div className="flex gap-2">
@@ -47,11 +47,11 @@ function AdminGate({ children }: { children: ReactNode }) {
                 nativeButton={false}
                 render={<Link href={`/login?next=${encodeURIComponent(pathname)}`} />}
               >
-                {user ? "Switch account" : "Sign in"}
+                {user ? t("switchAccount") : t("signIn")}
               </Button>
               {user && (
                 <Button variant="secondary" size="sm" onClick={() => logout()}>
-                  Sign out
+                  {t("signOut")}
                 </Button>
               )}
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ListChecks, Link2, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -25,6 +26,8 @@ const ArticleClusterEmbed = dynamic(
 );
 
 export default function ArticlePage() {
+  const t = useTranslations("article");
+  const tEntities = useTranslations("article.entities");
   const { id } = useParams<{ id: string }>();
   const isMock = id.startsWith("mock-");
 
@@ -53,8 +56,8 @@ export default function ArticlePage() {
   if (!isMock && realQuery.isError) {
     return (
       <ErrorState
-        title="Couldn't load this article"
-        description="Failed to read the article from Firestore."
+        title={t("errorTitle")}
+        description={t("errorDescription")}
       />
     );
   }
@@ -63,14 +66,14 @@ export default function ArticlePage() {
     return (
       <GlassCard>
         <EmptyState
-          title="Article not found"
-          description="This article may have been removed or the link is incorrect."
+          title={t("notFoundTitle")}
+          description={t("notFoundDescription")}
           action={
             <Link
               href="/live"
               className="text-text-primary text-sm underline-offset-4 hover:underline"
             >
-              Back to Live Intelligence
+              {t("backToLive")}
             </Link>
           }
         />
@@ -85,7 +88,7 @@ export default function ArticlePage() {
         className="text-text-secondary hover:text-text-primary inline-flex w-fit items-center gap-1.5 text-sm"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Back to feed
+        {t("backToFeed")}
       </Link>
 
       <ArticleHero article={article} />
@@ -107,7 +110,7 @@ export default function ArticlePage() {
                 aria-hidden="true"
               />
               <p className="text-text-primary text-sm font-semibold">
-                Key takeaways
+                {t("keyTakeaways")}
               </p>
             </div>
             <ul className="text-text-secondary flex flex-col gap-2 text-sm">
@@ -121,16 +124,16 @@ export default function ArticlePage() {
           </GlassCard>
 
           <GlassCard className="flex flex-col gap-4">
-            <EntityChips label="People" entities={article.entities.people} />
+            <EntityChips label={tEntities("people")} entities={article.entities.people} />
             <EntityChips
-              label="Organizations"
+              label={tEntities("organizations")}
               entities={article.entities.organizations}
             />
             <EntityChips
-              label="Locations"
+              label={tEntities("locations")}
               entities={article.entities.locations}
             />
-            <EntityChips label="Topics" entities={article.topics} />
+            <EntityChips label={tEntities("topics")} entities={article.topics} />
           </GlassCard>
 
           <GlassCard>
@@ -141,7 +144,7 @@ export default function ArticlePage() {
             <div className="flex items-center gap-2">
               <Link2 className="text-text-primary size-4" aria-hidden="true" />
               <p className="text-text-primary text-sm font-semibold">
-                Original source
+                {t("originalSource")}
               </p>
             </div>
             <a

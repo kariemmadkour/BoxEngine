@@ -1,8 +1,10 @@
 "use client";
 
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import { useLocale } from "next-intl";
 
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface SliderProps {
   label?: string;
@@ -24,9 +26,11 @@ function Slider({
   min = 0,
   max = 100,
   step = 1,
-  formatValue = (v) => String(v),
+  formatValue,
   className,
 }: SliderProps) {
+  const locale = useLocale();
+  const format = formatValue ?? ((v: number) => formatNumber(v, locale));
   return (
     <SliderPrimitive.Root
       value={value}
@@ -41,8 +45,8 @@ function Slider({
           <SliderPrimitive.Label>{label}</SliderPrimitive.Label>
           <span className="text-text-primary tabular-nums">
             {value.length > 1
-              ? `${formatValue(value[0])} – ${formatValue(value[1])}`
-              : formatValue(value[0])}
+              ? `${format(value[0])} – ${format(value[1])}`
+              : format(value[0])}
           </span>
         </div>
       )}

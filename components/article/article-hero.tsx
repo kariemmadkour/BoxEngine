@@ -1,4 +1,7 @@
+"use client";
+
 import { Zap } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { CategoryBadge } from "@/components/shared/category-badge";
 import { getCategory, getCategoryIdByLabel } from "@/config/categories";
@@ -8,6 +11,8 @@ import { relativeTime } from "@/lib/utils/relative-time";
 
 /** Category-colored gradient wash standing in for a hero photo — no fabricated stock imagery. */
 function ArticleHero({ article }: { article: Article }) {
+  const t = useTranslations("article");
+  const locale = useLocale();
   const categoryId = getCategoryIdByLabel(article.category);
   const categoryDef = getCategory(categoryId);
 
@@ -23,7 +28,7 @@ function ArticleHero({ article }: { article: Article }) {
         {article.breaking && (
           <span className="bg-danger/10 text-danger inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium">
             <Zap className="size-3" aria-hidden="true" />
-            Breaking
+            {t("breaking")}
           </span>
         )}
       </div>
@@ -38,7 +43,7 @@ function ArticleHero({ article }: { article: Article }) {
           {article.sourceName}
         </span>
         <span>·</span>
-        <span>{relativeTime(article.publishedAt)}</span>
+        <span>{relativeTime(article.publishedAt, locale)}</span>
         <span>·</span>
         <span className="uppercase">{article.language}</span>
       </div>

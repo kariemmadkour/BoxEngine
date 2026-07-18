@@ -2,9 +2,11 @@
 
 import { Handle, Position } from "reactflow";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { getCategory, getCategoryIdByLabel } from "@/config/categories";
 import type { ClusterGroup } from "@/lib/mock/clusters";
+import { formatNumber } from "@/lib/utils/format-number";
 
 export interface ClusterNodeData {
   group: ClusterGroup;
@@ -14,7 +16,11 @@ export interface ClusterNodeData {
 
 function ClusterNode({ data }: { data: ClusterNodeData }) {
   const { group, expanded, onToggle } = data;
-  const categoryDef = getCategory(getCategoryIdByLabel(group.category));
+  const t = useTranslations("clusters");
+  const tCategories = useTranslations("categories");
+  const locale = useLocale();
+  const categoryId = getCategoryIdByLabel(group.category);
+  const categoryDef = getCategory(categoryId);
 
   return (
     <button
@@ -36,7 +42,7 @@ function ClusterNode({ data }: { data: ClusterNodeData }) {
             className="size-1.5 shrink-0 rounded-full"
             style={{ backgroundColor: `var(--${categoryDef.token})` }}
           />
-          {categoryDef.label}
+          {tCategories(categoryId)}
         </span>
         {expanded ? (
           <ChevronDown
@@ -52,8 +58,8 @@ function ClusterNode({ data }: { data: ClusterNodeData }) {
       </div>
       <p className="text-text-primary text-sm font-semibold">{group.title}</p>
       <div className="text-text-secondary flex items-center gap-3 text-xs">
-        <span>{group.articleCount} articles</span>
-        <span>Trend {group.avgTrendScore}</span>
+        <span>{t("articleCount", { count: formatNumber(group.articleCount, locale) })}</span>
+        <span>{t("trend")} {formatNumber(group.avgTrendScore, locale)}</span>
       </div>
       <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
     </button>

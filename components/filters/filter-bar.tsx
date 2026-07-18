@@ -1,7 +1,7 @@
 "use client";
 
 import { SlidersHorizontal, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -29,19 +29,13 @@ import {
   type FilterState,
 } from "@/lib/filters/types";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface FilterBarProps {
   value: FilterState;
   onChange: (next: FilterState) => void;
   className?: string;
 }
-
-const DATE_RANGE_OPTIONS: SelectOption[] = [
-  { value: "today", label: "Today" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "all", label: "All time" },
-];
 
 function withAll(label: string, options: SelectOption[]): SelectOption[] {
   return [{ value: "all", label }, ...options];
@@ -82,6 +76,8 @@ function MoreFiltersSheet({
 }) {
   const t = useTranslations("filterBar");
   const tc = useTranslations("common");
+  const tSentiment = useTranslations("sentiment");
+  const locale = useLocale();
   const [draft, setDraft] = useState(value);
 
   function patch(partial: Partial<FilterState>) {
@@ -116,7 +112,7 @@ function MoreFiltersSheet({
         <SheetHeader>
           <SheetTitle>{t("moreFilters")}</SheetTitle>
           <SheetDescription>
-            Refine results with additional criteria.
+            {t("sheetDescription")}
           </SheetDescription>
         </SheetHeader>
 
@@ -163,9 +159,9 @@ function MoreFiltersSheet({
             </span>
             <Select
               options={withAll(t("allSentiment"), [
-                { value: "positive", label: "Positive" },
-                { value: "neutral", label: "Neutral" },
-                { value: "negative", label: "Negative" },
+                { value: "positive", label: tSentiment("positive") },
+                { value: "neutral", label: tSentiment("neutral") },
+                { value: "negative", label: tSentiment("negative") },
               ])}
               value={draft.sentiment}
               onValueChange={(v) =>
@@ -197,7 +193,7 @@ function MoreFiltersSheet({
             min={0}
             max={1}
             step={0.05}
-            formatValue={(v) => `${Math.round(v * 100)}%`}
+            formatValue={(v) => `${formatNumber(Math.round(v * 100), locale)}%`}
           />
 
           <Toggle
@@ -212,7 +208,7 @@ function MoreFiltersSheet({
             </span>
             <Select
               options={withAll(
-                "All clusters",
+                t("allClusters"),
                 CLUSTER_OPTIONS.map((c) => ({ value: c, label: c })),
               )}
               value={draft.cluster}
@@ -226,7 +222,7 @@ function MoreFiltersSheet({
             </span>
             <SearchInput
               label={t("entity")}
-              placeholder="e.g. Anthropic, Jensen Huang…"
+              placeholder={t("entityPlaceholder")}
               value={draft.entity}
               onChange={(e) => patch({ entity: e.target.value })}
             />
@@ -238,7 +234,7 @@ function MoreFiltersSheet({
             </span>
             <Select
               options={withAll(
-                "All topics",
+                t("allTopics"),
                 TOPIC_OPTIONS.map((tp) => ({ value: tp, label: tp })),
               )}
               value={draft.topic}
@@ -303,15 +299,24 @@ function MoreFiltersSheet({
  */
 function FilterBar({ value, onChange, className }: FilterBarProps) {
   const t = useTranslations("filterBar");
+  const tCategories = useTranslations("categories");
+  const locale = useLocale();
   const [sheetOpen, setSheetOpen] = useState(false);
   const activeCount = countActiveFilters(value);
+
+  const DATE_RANGE_OPTIONS: SelectOption[] = [
+    { value: "today", label: t("dateToday") },
+    { value: "7d", label: t("dateLast7Days") },
+    { value: "30d", label: t("dateLast30Days") },
+    { value: "all", label: t("dateAllTime") },
+  ];
 
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       <Select
         options={withAll(
           t("allCategories"),
-          CATEGORIES.map((c) => ({ value: c.id, label: c.label })),
+          CATEGORIES.map((c) => ({ value: c.id, label: tCategories(c.id) })),
         )}
         value={value.category}
         onValueChange={(v) =>
@@ -346,7 +351,7 @@ function FilterBar({ value, onChange, className }: FilterBarProps) {
         {t("moreFilters")}
         {activeCount > 0 && (
           <span className="bg-text-primary text-bg ml-1 flex size-4 items-center justify-center rounded-full text-[0.65rem] font-semibold">
-            {activeCount}
+            {formatNumber(activeCount, locale)}
           </span>
         )}
       </Button>
@@ -356,7 +361,7 @@ function FilterBar({ value, onChange, className }: FilterBarProps) {
           variant="ghost"
           size="icon-sm"
           onClick={() => onChange(DEFAULT_FILTER_STATE)}
-          aria-label="Clear all filters"
+          aria-label={t("clearAllFiltersAria")}
         >
           <X className="size-4" aria-hidden="true" />
         </Button>

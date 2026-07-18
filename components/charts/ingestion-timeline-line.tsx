@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import {
   CartesianGrid,
   Line,
@@ -12,6 +13,7 @@ import {
 
 import { axisTick, gridStroke, tooltipStyle } from "@/components/charts/chart-theme";
 import type { TrendPoint } from "@/lib/hooks/use-analytics";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface IngestionTimelineLineProps {
   data: TrendPoint[];
@@ -19,6 +21,7 @@ interface IngestionTimelineLineProps {
 
 /** "Realtime line" — article volume per hourly bucket, real ingestedAt/publishedAt data. */
 function IngestionTimelineLine({ data }: IngestionTimelineLineProps) {
+  const locale = useLocale();
   return (
     <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -31,8 +34,15 @@ function IngestionTimelineLine({ data }: IngestionTimelineLineProps) {
             tickLine={false}
             minTickGap={24}
           />
-          <YAxis tick={axisTick} axisLine={false} tickLine={false} width={32} allowDecimals={false} />
-          <Tooltip contentStyle={tooltipStyle} />
+          <YAxis
+            tick={axisTick}
+            axisLine={false}
+            tickLine={false}
+            width={32}
+            allowDecimals={false}
+            tickFormatter={(v: number) => formatNumber(v, locale)}
+          />
+          <Tooltip contentStyle={tooltipStyle} formatter={(value) => formatNumber(Number(value), locale)} />
           <Line
             type="monotone"
             dataKey="count"

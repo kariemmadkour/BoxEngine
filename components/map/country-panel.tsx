@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+
 import {
   Sheet,
   SheetContent,
@@ -14,6 +16,7 @@ import { getCategoryIdByLabel } from "@/config/categories";
 import { MOCK_ARTICLES } from "@/lib/mock/articles";
 import type { CountryInfo } from "@/lib/mock/countries";
 import { countryFlagEmoji } from "@/lib/utils/country-flag";
+import { formatNumber } from "@/lib/utils/format-number";
 import { relativeTime } from "@/lib/utils/relative-time";
 
 interface CountryPanelProps {
@@ -22,6 +25,8 @@ interface CountryPanelProps {
 }
 
 function CountryPanel({ country, onOpenChange }: CountryPanelProps) {
+  const t = useTranslations("map");
+  const locale = useLocale();
   const articles = country
     ? MOCK_ARTICLES.filter((a) => a.country === country.code)
     : [];
@@ -42,30 +47,30 @@ function CountryPanel({ country, onOpenChange }: CountryPanelProps) {
             <div className="mb-4 grid grid-cols-2 gap-3">
               <GlassCard padding="sm" className="flex flex-col gap-1">
                 <span className="text-text-secondary text-xs">
-                  Coverage density
+                  {t("coverageDensity")}
                 </span>
                 <span className="text-text-primary text-2xl font-semibold tabular-nums">
-                  {country.density}
+                  {formatNumber(country.density, locale)}
                 </span>
               </GlassCard>
               <GlassCard padding="sm" className="flex flex-col gap-1">
                 <span className="text-text-secondary text-xs">
-                  Tracked articles
+                  {t("trackedArticles")}
                 </span>
                 <span className="text-text-primary text-2xl font-semibold tabular-nums">
-                  {articles.length}
+                  {formatNumber(articles.length, locale)}
                 </span>
               </GlassCard>
             </div>
 
             <div className="flex flex-1 flex-col gap-3 overflow-y-auto">
               <p className="text-text-primary text-sm font-medium">
-                Recent coverage
+                {t("recentCoverage")}
               </p>
               {articles.length === 0 ? (
                 <EmptyState
-                  title="No mock articles for this country"
-                  description="Real per-country coverage arrives once ingestion is connected in Phase 4."
+                  title={t("noArticlesTitle")}
+                  description={t("noArticlesDescription")}
                 />
               ) : (
                 articles.map((a) => (
@@ -78,7 +83,7 @@ function CountryPanel({ country, onOpenChange }: CountryPanelProps) {
                         category={getCategoryIdByLabel(a.category)}
                       />
                       <span className="text-text-secondary text-xs">
-                        {relativeTime(a.publishedAt)}
+                        {relativeTime(a.publishedAt, locale)}
                       </span>
                     </div>
                     <p className="text-text-primary text-sm font-medium">

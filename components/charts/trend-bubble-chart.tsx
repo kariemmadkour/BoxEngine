@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import {
   CartesianGrid,
   ResponsiveContainer,
@@ -14,6 +15,7 @@ import {
 import { axisTick, gridStroke, tooltipStyle } from "@/components/charts/chart-theme";
 import { getCategory } from "@/config/categories";
 import type { BubblePoint } from "@/lib/hooks/use-analytics";
+import { formatNumber } from "@/lib/utils/format-number";
 
 interface TrendBubbleChartProps {
   data: BubblePoint[];
@@ -23,20 +25,40 @@ interface TooltipPayloadItem {
   payload: BubblePoint;
 }
 
-function BubbleTooltip({ active, payload }: { active?: boolean; payload?: TooltipPayloadItem[] }) {
+function BubbleTooltip({
+  active,
+  payload,
+  labels,
+  locale,
+}: {
+  active?: boolean;
+  payload?: TooltipPayloadItem[];
+  labels: { trend: string; importance: string; confidence: string };
+  locale: string;
+}) {
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   return (
     <div style={{ ...tooltipStyle, padding: "8px 10px", maxWidth: 240 }}>
       <p className="font-medium">{p.title}</p>
       <p className="text-text-secondary">
-        Trend {p.trend} · Importance {p.importance}/10 · Confidence {Math.round(p.confidence * 100)}%
+        {labels.trend} {formatNumber(p.trend, locale)} · {labels.importance}{" "}
+        {formatNumber(p.importance, locale)}/{formatNumber(10, locale)} · {labels.confidence}{" "}
+        {formatNumber(Math.round(p.confidence * 100), locale)}%
       </p>
     </div>
   );
 }
 
 function TrendBubbleChart({ data }: TrendBubbleChartProps) {
+  const tFilterBar = useTranslations("filterBar");
+  const locale = useLocale();
+  const labels = {
+    trend: tFilterBar("trendScore"),
+    importance: tFilterBar("importance"),
+    confidence: tFilterBar("aiConfidence"),
+  };
+
   return (
     <div className="h-80 w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -45,26 +67,31 @@ function TrendBubbleChart({ data }: TrendBubbleChartProps) {
           <XAxis
             type="number"
             dataKey="importance"
-            name="Importance"
+            name={labels.importance}
             domain={[0, 10]}
             tick={axisTick}
             axisLine={{ stroke: gridStroke }}
             tickLine={false}
-            label={{ value: "Importance", position: "insideBottom", offset: -4, fill: "var(--text-secondary)", fontSize: 12 }}
+            tickFormatter={(v: number) => formatNumber(v, locale)}
+            label={{ value: labels.importance, position: "insideBottom", offset: -4, fill: "var(--text-secondary)", fontSize: 12 }}
           />
           <YAxis
             type="number"
             dataKey="trend"
-            name="Trend score"
+            name={labels.trend}
             domain={[0, 100]}
             tick={axisTick}
             axisLine={false}
             tickLine={false}
             width={36}
-            label={{ value: "Trend", angle: -90, position: "insideLeft", fill: "var(--text-secondary)", fontSize: 12 }}
+            tickFormatter={(v: number) => formatNumber(v, locale)}
+            label={{ value: labels.trend, angle: -90, position: "insideLeft", fill: "var(--text-secondary)", fontSize: 12 }}
           />
           <ZAxis type="number" dataKey="confidence" range={[40, 400]} />
-          <Tooltip content={<BubbleTooltip />} cursor={{ strokeDasharray: "3 3", stroke: "var(--border)" }} />
+          <Tooltip
+            content={<BubbleTooltip labels={labels} locale={locale} />}
+            cursor={{ strokeDasharray: "3 3", stroke: "var(--border)" }}
+          />
           <Scatter
             data={data}
             fillOpacity={0.6}

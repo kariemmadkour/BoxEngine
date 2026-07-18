@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 const APPLE_EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -39,6 +40,7 @@ function AuroraBackground() {
 }
 
 function Hero() {
+  const t = useTranslations("hero");
   return (
     <section className="rounded-panel relative flex flex-col items-center gap-3 overflow-hidden px-6 py-16 text-center">
       <AuroraBackground />
@@ -48,7 +50,7 @@ function Hero() {
         transition={{ duration: 0.5, ease: APPLE_EASE }}
         className="text-text-secondary font-mono text-xs tracking-[0.3em] uppercase"
       >
-        Box Intelligence
+        {t("eyebrow")}
       </motion.span>
       <motion.h1
         initial={{ opacity: 0, y: 12 }}
@@ -56,7 +58,7 @@ function Hero() {
         transition={{ duration: 0.6, delay: 0.05, ease: APPLE_EASE }}
         className="text-text-primary text-4xl font-semibold tracking-tight sm:text-5xl"
       >
-        Global Intelligence Platform
+        {t("title")}
       </motion.h1>
       <motion.p
         initial={{ opacity: 0, y: 12 }}
@@ -64,8 +66,7 @@ function Hero() {
         transition={{ duration: 0.6, delay: 0.1, ease: APPLE_EASE }}
         className="text-text-secondary max-w-xl text-sm sm:text-base"
       >
-        Real-time ingestion, AI refinement, and search across the world&apos;s
-        news — surfaced the moment it happens.
+        {t("subtitle")}
       </motion.p>
     </section>
   );
