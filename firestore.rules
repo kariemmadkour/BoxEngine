@@ -31,6 +31,27 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Discover preset search profiles — public read so the mode-selector UI
+    // can populate itself; edited via the Admin SDK (seed script or a
+    // future admin editor), never from the client.
+    match /discoverProfiles/{profileId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Published Discover stories — public read once an editor has
+    // published them (same posture as articles/sources); writes only
+    // happen through the admin-gated /api/discover/publish route, which
+    // uses the Admin SDK and bypasses these rules.
+    match /published_stories/{storyId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // discoverCache and discoverLogs are intentionally absent here — only
+    // ever touched server-side via the Admin SDK, so the catch-all below
+    // correctly blocks every client path to them.
+
     match /{document=**} {
       allow read, write: if false;
     }

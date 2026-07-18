@@ -2,20 +2,8 @@ import { NextResponse } from "next/server";
 
 import { aiEnvDefaults } from "@/lib/ai/env-defaults";
 import { getAiSettings, setAiSettings } from "@/lib/ai/settings-store";
-import { adminAuth } from "@/lib/firebase/admin";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { AiSettingsInputSchema } from "@/lib/schemas/ai-settings";
-
-async function requireAdmin(request: Request) {
-  const header = request.headers.get("authorization");
-  const token = header?.startsWith("Bearer ") ? header.slice(7) : null;
-  if (!token) return null;
-  try {
-    const decoded = await adminAuth.verifyIdToken(token);
-    return decoded.admin === true ? decoded : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET() {
   const settings = await getAiSettings();
