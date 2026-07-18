@@ -10,8 +10,16 @@ import type { Connector, RawArticle } from "@/lib/engine/types";
 // A handful of outlets front their RSS with a WAF that resets connections from
 // Node's fetch/undici TLS client hello (curl and Node's classic https module are
 // both fine) — fetching with `https`/`http` directly sidesteps that uniformly.
-const BROWSER_USER_AGENT =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+//
+// Deliberately NOT a spoofed browser UA: ESPN's CDN runs AWS WAF Bot Control,
+// which checks the claimed User-Agent against the TLS handshake fingerprint —
+// Node can't replicate a real Chrome TLS fingerprint, so claiming to be Chrome
+// here actively triggers its bot challenge (verified live: a fake desktop
+// Chrome UA gets a 202 challenge response from ESPN's feed; every other
+// configured source responds 200 regardless of UA, and ESPN itself is happy
+// with either no UA or an honest one). An honest, identifying UA is also just
+// correct RSS-fetching etiquette.
+const RSS_USER_AGENT = "BoxIntelligenceBot/1.0 (+https://boxintelligence.app; RSS aggregator)";
 
 function fetchText(url: string, redirectsLeft = 5): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -20,7 +28,7 @@ function fetchText(url: string, redirectsLeft = 5): Promise<string> {
       url,
       {
         headers: {
-          "User-Agent": BROWSER_USER_AGENT,
+          "User-Agent": RSS_USER_AGENT,
           "Accept-Encoding": "gzip, deflate, br",
         },
         timeout: 15_000,
