@@ -1,6 +1,7 @@
 import { type FirebaseApp, getApps, initializeApp } from "firebase/app";
 import { type Auth, getAuth } from "firebase/auth";
 import { type Firestore, getFirestore } from "firebase/firestore";
+import { type FirebaseStorage, getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -17,3 +18,8 @@ export const firebaseApp: FirebaseApp =
 
 export const auth: Auth = getAuth(firebaseApp);
 export const db: Firestore = getFirestore(firebaseApp);
+// Content-studio generated images live in Storage (content-studio/images/**,
+// see news-pipeline's pipeline/content/image_generation.py) — the content
+// studio resolves each image_versions[].storage_path to a download URL via
+// this client instance.
+export const storage: FirebaseStorage = getStorage(firebaseApp);

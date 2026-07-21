@@ -1,5 +1,13 @@
 rules_version = '2';
 
+// *** IMPORTANT: ../news-pipeline/firestore.rules targets the SAME
+// Firebase project (boxnewsbooster) and independently deploys its own
+// firestore.rules. Firestore rules deploys fully REPLACE the ruleset —
+// they don't merge across repos — so whichever repo runs
+// `firebase deploy --only firestore:rules` last wins in production. Keep
+// this file byte-for-byte in sync with news-pipeline's copy for exactly
+// that reason. If you change one, change the other the same way.
+
 service cloud.firestore {
   match /databases/{database}/documents {
     // Public read for the intelligence data surfaced in the UI. All writes
@@ -51,6 +59,17 @@ service cloud.firestore {
     // discoverCache and discoverLogs are intentionally absent here — only
     // ever touched server-side via the Admin SDK, so the catch-all below
     // correctly blocks every client path to them.
+
+    // Content Studio drafts (news-pipeline's Cloud Functions, same
+    // `boxnewsbooster` project — see ../news-pipeline/pipeline/content/).
+    // The studio UI reads draft state directly via onSnapshot so the text
+    // and image branches can stream in independently; every write still
+    // goes through news-pipeline's admin-gated Cloud Functions (Admin SDK,
+    // bypasses these rules), never the client.
+    match /generated_content/{draftId} {
+      allow read: if request.auth != null && request.auth.token.admin == true;
+      allow write: if false;
+    }
 
     match /{document=**} {
       allow read, write: if false;

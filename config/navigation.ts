@@ -21,6 +21,7 @@ import {
   Trophy,
   TrendingUp,
   Users,
+  WandSparkles,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -90,6 +91,12 @@ export const NAV_ITEMS: NavItem[] = [
   { id: "alerts", label: "Alerts", href: "/alerts", icon: Bell },
   { id: "sources", label: "Sources", href: "/sources", icon: Rss },
   { id: "connectors", label: "Connectors", href: "/connectors", icon: Plug },
+  {
+    id: "content-studio",
+    label: "Content Studio",
+    href: "/content-studio",
+    icon: WandSparkles,
+  },
   {
     id: "admin",
     label: "Administration",
